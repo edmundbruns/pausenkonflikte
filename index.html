@@ -1,0 +1,1434 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Konflikte! Pausenhof-Trainer</title>
+<style>
+  :root {
+    --bg: #f7f4ec;
+    --card: #ffffff;
+    --text: #2a2f36;
+    --muted: #6a7079;
+    --line: #e6e2d6;
+    --accent: #4a7a6b;
+    --accent-soft: #eaf1ee;
+    --good: #2f7a47;
+    --good-bg: #e7f1ea;
+    --mid:  #b08a3c;
+    --mid-bg:  #f7eed7;
+    --bad:  #b04848;
+    --bad-bg:  #f5e1e1;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin:0; padding:0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    min-height: 100vh;
+  }
+  .app { max-width: 1100px; margin: 0 auto; padding: 18px clamp(12px, 2.5vw, 32px) 60px; }
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    background: rgba(255,255,255,.78);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 12px 16px;
+    margin-bottom: 18px;
+    flex-wrap: wrap;
+    row-gap: 8px;
+  }
+  .brand { display: flex; gap: 12px; align-items: center; }
+  .logo {
+    width: 42px; height: 42px;
+    border-radius: 12px;
+    background: var(--accent); color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 900; font-size: 1.05rem; letter-spacing: -.02em;
+  }
+  .brand h1 { margin: 0; font-size: 1.3rem; letter-spacing: -.01em; }
+  .brand p { margin: 0; color: var(--muted); font-size: .88rem; }
+  .topbar-right { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .pill {
+    background: white; border: 1px solid var(--line);
+    border-radius: 999px; padding: 6px 14px;
+    font-weight: 800; font-size: .82rem;
+    color: #22313f;
+  }
+  .mode-switcher {
+    display: inline-flex;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 3px;
+    background: rgba(255,255,255,.78);
+    gap: 2px;
+  }
+  .mode-btn {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    font-weight: 800;
+    font-size: .82rem;
+    padding: 7px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+    letter-spacing: .02em;
+  }
+  .mode-btn:hover { color: var(--text); }
+  .mode-btn.active { background: var(--accent); color: #fff; box-shadow: 0 4px 12px rgba(74,122,107,.28); }
+
+  .info-btn {
+    appearance: none;
+    width: 30px; height: 30px;
+    border-radius: 50%;
+    border: 1px solid var(--line);
+    background: rgba(255,255,255,.78);
+    color: var(--muted);
+    font-weight: 900;
+    font-size: .95rem;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center; justify-content: center;
+    line-height: 1;
+    padding: 0;
+  }
+  .info-btn:hover { background: #fff; color: var(--accent); }
+  .info-overlay {
+    position: fixed; inset: 0;
+    background: rgba(34,49,63,.45);
+    z-index: 9000;
+    display: none;
+    align-items: flex-start; justify-content: center;
+    padding: 4vh 16px;
+    overflow-y: auto;
+  }
+  .info-overlay.show { display: flex; }
+  .info-modal {
+    background: var(--accent-soft);
+    border-radius: 20px;
+    max-width: 720px; width: 100%;
+    padding: 26px clamp(20px, 4vw, 32px);
+    box-shadow: 0 20px 60px rgba(0,0,0,.25);
+    position: relative;
+  }
+  .info-modal h3 { margin: 0 0 6px; font-size: 1.4rem; color: #22313f; }
+  .info-modal .info-lead { color: var(--muted); font-size: .98rem; line-height: 1.55; margin: 0 0 18px; }
+  .info-mode-card {
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 14px 16px;
+    margin-bottom: 10px;
+  }
+  .info-mode-card h4 { margin: 0 0 4px; color: #22313f; font-size: 1.05rem; display: flex; align-items: center; gap: 10px; }
+  .info-mode-card h4 .pill { font-size: .68rem; padding: 2px 9px; letter-spacing: .08em; text-transform: uppercase; }
+  .info-mode-card p { margin: 0 0 8px; font-size: .95rem; line-height: 1.55; }
+  .info-mode-card p:last-child { margin-bottom: 0; }
+  .info-mode-card.sources { border-left: 5px solid var(--mid); background: #fbf7ef; }
+  .info-mode-card.sources p { font-size: .9rem; color: var(--text); }
+  .info-close {
+    position: absolute; top: 14px; right: 14px;
+    appearance: none;
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    border: 1px solid var(--line);
+    background: white; cursor: pointer;
+    font-size: 1.1rem; color: var(--muted); line-height: 1;
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    padding: clamp(20px, 3vw, 32px);
+    box-shadow: 0 6px 22px rgba(34,49,63,.06);
+  }
+  .screen { display: none; }
+  .screen.active { display: block; }
+  .category {
+    text-transform: uppercase;
+    letter-spacing: .14em;
+    color: var(--accent);
+    font-weight: 900;
+    font-size: .82rem;
+    margin: 0 0 6px;
+  }
+  .case-title { margin: 0 0 12px; font-size: clamp(1.4rem, 3.2vw, 2rem); letter-spacing: -.01em; }
+  .lead { color: var(--muted); font-size: 1rem; margin: 0 0 18px; }
+  .footer-note { color: var(--muted); font-size: .85rem; margin-top: 22px; }
+
+  .button-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+  .btn {
+    appearance: none; border: 0;
+    background: var(--accent); color: #fff;
+    padding: 12px 18px; border-radius: 12px;
+    font-weight: 800; font-size: .95rem;
+    cursor: pointer; letter-spacing: .01em;
+    box-shadow: 0 4px 12px rgba(74,122,107,.22);
+  }
+  .btn:hover { filter: brightness(1.05); }
+  .btn.secondary {
+    background: white; color: #22313f;
+    border: 1px solid var(--line);
+    box-shadow: none;
+  }
+
+  .level-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; margin-top: 12px; }
+  .level-card {
+    appearance: none; text-align: left;
+    background: var(--accent-soft);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 16px;
+    cursor: pointer;
+    display: grid; gap: 6px;
+  }
+  .level-card .tag { color: var(--accent); font-weight: 900; font-size: .78rem; letter-spacing: .1em; text-transform: uppercase; }
+  .level-card h3 { margin: 0; font-size: 1.05rem; color: #22313f; }
+  .level-card p { margin: 0; color: var(--muted); font-size: .9rem; line-height: 1.4; }
+  .level-card .small { font-size: .82rem; color: var(--muted); }
+
+  .progress-wrap { display: flex; gap: 10px; align-items: center; margin: 6px 0 14px; flex-wrap: wrap; }
+  .progress-track { flex: 1; height: 8px; background: var(--accent-soft); border-radius: 999px; overflow: hidden; min-width: 140px; }
+  .progress-fill { height: 100%; background: var(--accent); border-radius: 999px; transition: width .3s ease; }
+  .progress-label { color: var(--muted); font-size: .85rem; white-space: nowrap; }
+  .level-label { color: var(--accent); font-weight: 900; font-size: .82rem; letter-spacing: .08em; text-transform: uppercase; }
+
+  .context-box {
+    background: var(--accent-soft);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 12px 14px;
+    margin: 12px 0;
+  }
+  .context-label { color: var(--accent); font-size: .76rem; text-transform: uppercase; letter-spacing: .12em; font-weight: 900; margin-bottom: 4px; }
+  .context-text { color: var(--text); font-size: .95rem; line-height: 1.5; }
+  .why-text { color: var(--muted); font-size: .92rem; margin: 4px 0 12px; line-height: 1.5; }
+  .setting-text { color: var(--muted); font-size: .9rem; margin: 4px 0 8px; font-style: italic; }
+
+  .quote {
+    background: #fbf7ef;
+    border-left: 5px solid var(--accent);
+    border-radius: 14px;
+    padding: 18px 22px;
+    margin: 14px 0 18px;
+    font-size: clamp(1.15rem, 2.6vw, 1.45rem);
+    line-height: 1.45;
+    color: #22313f;
+    font-weight: 600;
+  }
+
+  .options { display: grid; gap: 10px; }
+  .option {
+    appearance: none; text-align: left;
+    background: white;
+    border: 2px solid var(--line);
+    border-radius: 14px;
+    padding: 14px 16px;
+    font-size: .98rem;
+    line-height: 1.45;
+    cursor: pointer;
+    color: var(--text);
+    transition: background .12s ease, border-color .12s ease, transform .08s ease;
+    min-height: 56px;
+  }
+  .option:hover { border-color: var(--accent); }
+  .option.chosen { transform: translateY(-1px); }
+  .option.chosen.good { background: var(--good-bg); border-color: var(--good); }
+  .option.chosen.mid  { background: var(--mid-bg);  border-color: var(--mid); }
+  .option.chosen.bad  { background: var(--bad-bg);  border-color: var(--bad); }
+
+  .feedback {
+    margin-top: 18px;
+    padding: 18px clamp(16px, 2.5vw, 22px);
+    border-radius: 16px;
+    border: 1px solid var(--line);
+    background: white;
+    display: none;
+  }
+  .feedback.show { display: block; }
+  .feedback.good { border-left: 5px solid var(--good); background: var(--good-bg); }
+  .feedback.mid  { border-left: 5px solid var(--mid);  background: var(--mid-bg); }
+  .feedback.bad  { border-left: 5px solid var(--bad);  background: var(--bad-bg); }
+  .feedback h3 { margin: 0 0 6px; font-size: 1.15rem; }
+  .feedback p { margin: 0 0 10px; font-size: .95rem; line-height: 1.5; }
+  .formula {
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 10px 14px;
+    margin: 10px 0;
+    display: grid; gap: 4px;
+  }
+  .formula strong { color: var(--accent); font-size: .76rem; text-transform: uppercase; letter-spacing: .12em; }
+
+  /* Kernschema im Feedback */
+  .feedback-kernschema {
+    margin-top: 14px;
+    padding: 14px 16px;
+    background: rgba(255,255,255,.55);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    display: none;
+  }
+  .feedback-kernschema.show { display: block; }
+  .feedback-kernschema .fk-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+  .feedback-kernschema .fk-label { font-size: .72rem; letter-spacing: .08em; font-weight: 900; text-transform: uppercase; color: var(--muted); }
+  .feedback-kernschema .fk-pattern { font-weight: 900; color: #22313f; font-size: 1.02rem; }
+  .feedback-kernschema .fk-summary { font-style: italic; color: var(--muted); font-size: .92rem; line-height: 1.5; margin: 0 0 8px; }
+  .ks-sequence { margin-top: 4px; display: grid; gap: 8px; }
+  .ks-step-item {
+    display: grid; grid-template-columns: 28px 1fr;
+    gap: 10px; padding: 11px 13px;
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    align-items: start;
+  }
+  .ks-step-item.lever { background: #f2eadb; border-color: var(--mid); border-width: 2px; padding: 12px 13px; }
+  .ks-step-num { font-weight: 900; color: var(--muted); font-size: .95rem; line-height: 1.3; }
+  .ks-step-item.lever .ks-step-num { color: #22313f; }
+  .ks-step-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 2px; }
+  .ks-step-name { font-weight: 900; color: #22313f; font-size: 1rem; }
+  .ks-step-lever-badge {
+    background: var(--mid); color: #fff;
+    padding: 2px 9px; border-radius: 999px;
+    font-size: .72rem; letter-spacing: .06em; font-weight: 900; text-transform: uppercase;
+  }
+  .ks-step-text { font-size: .94rem; line-height: 1.5; color: var(--text); }
+
+  /* Live-Modus */
+  body.mode-live .context-box { display: none; }
+  body.mode-live #whyText { display: none; }
+  body.mode-live #settingText { display: none; }
+  body.mode-live .feedback p.small { display: none; }
+  body.mode-live .feedback .formula:first-of-type { display: none; }
+  body.mode-live .quote { font-size: clamp(1.4rem, 6vw, 2rem); padding: 18px 22px; margin: 8px 0 14px; }
+  body.mode-live .option { min-height: 70px; font-size: .98rem; padding: 12px 14px; }
+  body.mode-live #caseTitle { font-size: clamp(1.2rem, 3.5vw, 1.65rem); }
+  body.mode-live .feedback-kernschema { padding: 11px 13px; }
+  body.mode-live .feedback-kernschema .fk-summary { display: none; }
+  body.mode-live .feedback-kernschema .ks-step-text { display: none; }
+  body.mode-live .feedback-kernschema .ks-step-item { padding: 7px 10px; }
+
+  /* Team-Modus */
+  body.mode-team .context-box { display: none; }
+  body.mode-team .quote {
+    font-size: clamp(1.8rem, 5vw, 2.8rem);
+    padding: clamp(24px, 5vw, 40px);
+    background: #22313f; color: #f7f4ec;
+    border-left-color: var(--accent);
+  }
+  body.mode-team .option { min-height: 100px; font-size: 1.12rem; padding: 20px 22px; }
+  body.mode-team #caseTitle { font-size: clamp(1.6rem, 4.5vw, 2.4rem); }
+  body.mode-team .option.chosen.good,
+  body.mode-team .option.chosen.mid,
+  body.mode-team .option.chosen.bad {
+    background: #f7f9fe; border-color: #22313f; border-width: 3px;
+  }
+  body.mode-team .feedback { display: none !important; }
+  body.mode-team.revealed .option.chosen.good { background: var(--good-bg); border-color: var(--good); }
+  body.mode-team.revealed .option.chosen.mid  { background: var(--mid-bg);  border-color: var(--mid); }
+  body.mode-team.revealed .option.chosen.bad  { background: var(--bad-bg);  border-color: var(--bad); }
+  body.mode-team.revealed .feedback.show { display: block !important; }
+
+  #revealRow { display: none; margin-top: 12px; }
+  body.mode-team #revealRow { display: flex; }
+  body.mode-team.revealed #revealRow { display: none; }
+
+  /* Auswertung pro Grundmuster */
+  .score-big { font-size: clamp(2.5rem, 6vw, 3.6rem); font-weight: 900; color: var(--accent); margin: 8px 0 16px; letter-spacing: -.02em; }
+  .result-box { display: grid; gap: 14px; grid-template-columns: 1fr 1fr; }
+  @media (max-width: 600px) { .result-box { grid-template-columns: 1fr; } }
+  .result-card { background: var(--accent-soft); border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; }
+  .result-card h3 { margin: 0 0 6px; color: #22313f; font-size: 1.05rem; }
+
+  .grundmuster-eval { margin-top: 26px; padding: 22px clamp(18px, 3vw, 28px); background: #fbf7ef; border: 1px solid var(--line); border-radius: 18px; }
+  .grundmuster-eval h3 { margin: 0 0 4px; color: #22313f; font-size: 1.15rem; }
+  .grundmuster-eval-lead { margin: 0 0 14px; color: var(--muted); line-height: 1.5; font-size: .92rem; }
+  .gm-list { display: grid; gap: 10px; }
+  .gm-row {
+    display: grid; grid-template-columns: 160px 1fr auto;
+    align-items: center; gap: 14px;
+    background: white; border: 1px solid var(--line);
+    border-radius: 12px; padding: 11px 14px;
+  }
+  .gm-row .gm-name { font-weight: 900; color: #22313f; }
+  .gm-bar { height: 10px; background: #ecebe6; border-radius: 999px; overflow: hidden; }
+  .gm-bar-fill { height: 100%; border-radius: 999px; transition: width .4s ease; }
+  .gm-bar-fill.tier-good { background: var(--good); }
+  .gm-bar-fill.tier-mid  { background: var(--mid); }
+  .gm-bar-fill.tier-bad  { background: var(--bad); }
+  .gm-meta { font-size: .85rem; color: var(--muted); white-space: nowrap; }
+  .gm-meta .gm-percent { font-weight: 900; color: #22313f; font-size: .98rem; margin-right: 6px; }
+  .gm-comment { grid-column: 1 / -1; font-size: .9rem; color: var(--text); line-height: 1.5; margin-top: 4px; padding-top: 8px; border-top: 1px dashed var(--line); }
+  @media (max-width: 600px) {
+    .gm-row { grid-template-columns: 1fr; }
+    .gm-meta { justify-self: start; }
+  }
+
+  .small { font-size: .85rem; color: var(--muted); }
+  blockquote { margin: 0; }
+</style>
+</head>
+<body>
+<main class="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">PK</div>
+      <div>
+        <h1>Konflikte!</h1>
+        <p>Reagieren in herausfordernden Pausenhof-Situationen</p>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <div class="mode-switcher" role="group" aria-label="Ansichtsmodus">
+        <button class="mode-btn active" data-mode="prep" type="button" title="Vorbereitung: vollständige Ansicht">Vorbereitung</button>
+        <button class="mode-btn" data-mode="live" type="button" title="Live: kompakte Schnellansicht">Live</button>
+        <button class="mode-btn" data-mode="team" type="button" title="Team: Beamer-Ansicht, Auflösung erst nach Diskussion">Team</button>
+      </div>
+      <button class="info-btn" id="infoBtn" type="button" aria-label="Modi erklärt" title="Was bedeuten diese Modi?">?</button>
+      <div class="pill" id="scorePill">0 Punkte</div>
+    </div>
+  </header>
+
+  <div class="info-overlay" id="infoOverlay" role="dialog" aria-modal="true" aria-labelledby="infoTitle">
+    <div class="info-modal">
+      <button class="info-close" id="infoClose" type="button" aria-label="Schließen">×</button>
+      <h3 id="infoTitle">Drei Modi – ein Trainer</h3>
+      <p class="info-lead">Der Konflikt-Trainer passt sich der Situation an, in der Sie damit arbeiten. Wechseln Sie oben rechts zwischen den Ansichten — Ihr Fortschritt bleibt erhalten.</p>
+      <div class="info-mode-card">
+        <h4>Vorbereitung <span class="pill">Standard</span></h4>
+        <p>Vollständige Ansicht für ruhiges Üben am Schreibtisch: mit Setting, Kontext, fachlicher Begründung und ausführlichem Feedback. Geeignet für die Einarbeitung und das wiederholte Selbsttraining.</p>
+      </div>
+      <div class="info-mode-card">
+        <h4>Live <span class="pill">Pause / Aufsicht</span></h4>
+        <p>Reduzierte Schnellansicht für die 30-Sekunden-Entscheidung in der Pause: nur die Aussage und drei Antwortoptionen, kein Kontext, kein langer Begleittext. Gedacht als Orientierungshilfe in dem Moment, in dem es schnell gehen muss.</p>
+      </div>
+      <div class="info-mode-card">
+        <h4>Team <span class="pill">Beamer / Konferenz</span></h4>
+        <p>Beamer-taugliche Großdarstellung für Konferenzen, Streitschlichter-Schulungen oder Studientage: die Aussage steht im Mittelpunkt, Antwortoptionen sind groß und gut lesbar, die Bewertung wird erst per Klick auf „Auflösung anzeigen" sichtbar — damit das Team zuerst diskutieren kann, bevor die Lösung erscheint.</p>
+      </div>
+      <div class="info-mode-card sources">
+        <h4>Fachliche Verortung <span class="pill">Quellen</span></h4>
+        <p>Der Trainer ist eine didaktische Übungsumgebung, kein Ersatz für kollegiale Fallberatung, Supervision oder die Einschaltung einer insoweit erfahrenen Fachkraft (§ 8a SGB VIII). Bei Konflikten mit Schutzauftrag-Bezug greifen die institutionellen Verfahren der Schule und des Trägers.</p>
+        <p>Das Kernschema „Beruhigen → Anhören → Klären → Vereinbaren" ist eine pragmatische Verdichtung etablierter Modelle und mit ihnen kompatibel: Streitschlichtung und Mediation in der Schule (Faller, Kerntke, Wackmann; Jefferys-Duden), Gewaltfreie Kommunikation (Rosenberg), Personenzentrierte Gesprächsführung (Rogers; Weinberger), Vier-Ohren-Modell und Sach-/Beziehungsebene (Schulz von Thun), kommunikationstheoretische Grundlagen (Watzlawick), lebensweltorientierte Soziale Arbeit (Thiersch) sowie die Standards der Schulsozialarbeit (Speck; Stüwe; Olk/Bathke/Hartnuß).</p>
+        <p>Die fünf Grundmuster sind eine didaktische Heuristik zum besseren Wiedererkennen typischer Konflikteinstiege — kein wissenschaftlich kanonisiertes Klassifikationssystem. Die Zuordnung des Hebel-Schritts pro Muster ist eine pädagogisch begründete Setzung.</p>
+      </div>
+    </div>
+  </div>
+
+  <section class="card">
+    <div id="startScreen" class="screen active">
+      <p class="category">Für pädagogische Fachkräfte und Studierende</p>
+      <h2 class="case-title">Konflikte auf dem Pausenhof professionell begleiten</h2>
+      <p class="lead">
+        Üben Sie den Umgang mit typischen Streit- und Konfliktsituationen unter Schüler:innen.<br>
+        Wählen Sie in jeder Situation die aus Ihrer Sicht fachlich angemessenste Reaktion.<br>
+        Sie erhalten unmittelbar eine differenzierte Rückmeldung und sehen, an welchem Schritt im Kernschema der Hebel liegt.
+      </p>
+      <div class="button-row">
+        <button class="btn" id="startAllBtn" type="button">Gesamtes Training starten</button>
+        <button class="btn secondary" id="chooseLevelBtn" type="button">Thema auswählen</button>
+      </div>
+      <p class="footer-note">Der Trainer ist eine didaktische Übungsumgebung im Sinne anerkannter Modelle der Streitschlichtung und Gesprächsführung — und kein Ersatz für kollegiale Beratung, Supervision oder den Schutzauftrag nach § 8a SGB VIII. Quellen und fachliche Verortung im Info-Layer (?). Ihr Fortschritt wird nur lokal in diesem Browser gespeichert.</p>
+    </div>
+
+    <div id="levelScreen" class="screen">
+      <p class="category">Themen</p>
+      <h2 class="case-title">Welches Konfliktmuster möchten Sie üben?</h2>
+      <p class="lead">Jedes Thema steht für ein Grundmuster, mit dem Schüler:innen häufig in den Konflikt einsteigen. Das Kernschema bleibt — der Hebel verschiebt sich.</p>
+      <div class="level-grid" id="levelGrid"></div>
+      <div class="button-row">
+        <button class="btn secondary" id="backStartBtn" type="button">← Zurück zur Startseite</button>
+      </div>
+    </div>
+
+    <div id="gameScreen" class="screen">
+      <div class="progress-wrap">
+        <span class="level-label" id="categoryLabel">Grundmuster</span>
+        <div class="progress-track"><div class="progress-fill" id="progressBar" style="width:0%"></div></div>
+        <span class="progress-label" id="progressLabel">Fall 1 von n</span>
+      </div>
+      <p class="level-label" id="levelLabel">Thema</p>
+      <h2 class="case-title" id="caseTitle">Fall 1</h2>
+      <p class="why-text" id="whyText"></p>
+      <p class="setting-text" id="settingText"></p>
+      <div class="context-box">
+        <div class="context-label">Fallkontext</div>
+        <div class="context-text" id="contextText"></div>
+      </div>
+      <div class="quote" id="parentQuote">„Aussage"</div>
+      <div class="options" id="options" role="radiogroup" aria-label="Antwortmöglichkeiten"></div>
+      <div class="button-row" id="revealRow">
+        <button class="btn" id="revealBtn" type="button">Auflösung anzeigen</button>
+      </div>
+      <div class="feedback" id="feedbackBox" aria-live="polite">
+        <h3 id="feedbackTitle">Feedback</h3>
+        <p id="feedbackText"></p>
+        <div class="formula">
+          <strong>Professioneller Fokus</strong>
+          <span id="focusText"></span>
+        </div>
+        <div class="formula">
+          <strong>Mögliche Formulierung</strong>
+          <span id="proText"></span>
+        </div>
+        <div id="feedbackKernschema" class="feedback-kernschema"></div>
+        <p class="small">Sie können auch die anderen Antworten anklicken, um deren Feedback zu vergleichen. Gewertet wird nur Ihre erste Wahl.</p>
+        <div class="button-row">
+          <button class="btn" id="nextBtn" type="button">Weiter zum nächsten Fall</button>
+        </div>
+      </div>
+      <div class="button-row">
+        <button class="btn secondary" id="backFromGameBtn" type="button">← Training abbrechen</button>
+      </div>
+    </div>
+
+    <div id="resultScreen" class="screen">
+      <p class="category">Auswertung</p>
+      <h2 class="case-title">Training abgeschlossen</h2>
+      <div class="score-big" id="finalScore">0%</div>
+      <div class="result-box">
+        <div class="result-card">
+          <h3 id="resultHeadline">Ergebnis</h3>
+          <p id="resultText" class="small"></p>
+        </div>
+        <div class="result-card">
+          <h3>Lernfokus</h3>
+          <p id="patternText" class="small"></p>
+        </div>
+      </div>
+      <div class="grundmuster-eval">
+        <h3>Auswertung pro Grundmuster</h3>
+        <p class="small grundmuster-eval-lead">Wo Sie professionell reagieren — und wo der größte Übungs-Hebel liegt. Die Übersicht zeigt, wie souverän Sie auf jedes der fünf Grundmuster reagiert haben.</p>
+        <div id="grundmusterEvalList" class="gm-list"></div>
+      </div>
+      <div class="button-row">
+        <button class="btn" id="restartBtn" type="button">Neu starten</button>
+        <button class="btn secondary" id="levelsAgainBtn" type="button">Thema auswählen</button>
+        <button class="btn secondary" id="backFromResultBtn" type="button">← Zur Startseite</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+  // ============================================================
+  // INHALT: 5 Grundmuster · 5 Themen · 4 Fälle pro Thema
+  // ============================================================
+  const levels = [
+    {
+      id: "schuldverschiebung",
+      tag: "Schuldverschiebung",
+      title: "\u201EDer hat angefangen!\u201C",
+      why: "Wenn beide Kinder nur auf den anderen zeigen, kommt man nicht zum Vorfall. Übung: vom \u201Ewer hat angefangen\u201C zur konkreten Beobachtung.",
+      cases: [
+        {
+          quote: "Der hat mich zuerst geschubst!",
+          setting: "Aufstellen vor der Pausenhalle, zwei Zweitklässler.",
+          context: "Beide Jungen sind aufgebracht. Einer hat eine rote Wange, der andere einen Riss im Pulli. Beide zeigen aufeinander.",
+          focus: "Beobachtung statt Schuldfrage",
+          options: [
+            { score: 3, text: "Erstmal beide hier her, ein Schritt Abstand. Ich höre euch nacheinander an, ohne Unterbrechung. Was war direkt davor?", feedback: "Sehr gut. Sie nehmen die Aufladung raus, schaffen Sicherheit und führen vom \u201Ewer hat angefangen\u201C zur konkreten Beobachtung — ohne Schuldzuschreibung.", pro: "\u201EBevor wir reden, beide einen Schritt Abstand. Ich höre euch nacheinander.\u201C" },
+            { score: 1, text: "Wer hat denn jetzt angefangen?", feedback: "Verständliche Frage, aber sie verstärkt die Falle. Beide haben jetzt einen Anreiz, sich gegenseitig stärker zu beschuldigen, statt zur Beobachtung zu kommen.", pro: "\u201EMich interessiert nicht, wer angefangen hat — sondern was direkt davor passiert ist.\u201C" },
+            { score: 0, text: "Du gehst jetzt nach hinten in die Reihe. Ihr beide habt die Pause verloren.", feedback: "Strafe ohne Klärung. Die Kinder lernen: wer schneller schreit, kommt durch — und dass Erwachsene kein Interesse an der Sache haben.", pro: "\u201EErst klären, dann gegebenenfalls eine Konsequenz — nicht umgekehrt.\u201C" }
+          ]
+        },
+        {
+          quote: "Ich hab gar nichts gemacht, der lügt!",
+          setting: "Nach einer Rangelei in der Pause. Eine Lehrerin ist hinzugekommen.",
+          context: "Ein Schüler hält sich den Bauch und sagt, er sei geschlagen worden. Der andere streitet alles ab.",
+          focus: "Konkretisieren ohne Verhör",
+          options: [
+            { score: 3, text: "Ich glaube euch erstmal beiden, dass ihr es so erlebt habt. Erzählt mir bitte nacheinander, was direkt vor dem Schlag passiert ist.", feedback: "Sehr gut. Sie schenken beiden Vertrauen und zwingen niemanden in die Defensive — gleichzeitig führen Sie zur Beobachtung. Genau das löst die Schuldverschiebung auf.", pro: "\u201EIch höre euch beiden zu. Erzählt mir, was unmittelbar davor war.\u201C" },
+            { score: 1, text: "Ich habe es selbst gesehen, also lüg mich jetzt nicht an.", feedback: "Konfrontation ohne Brücke. Auch wenn die Beobachtung stimmt — das Kind wird sich verteidigen oder dichtmachen, beides bringt nicht zur Klärung.", pro: "\u201EIch beschreibe euch, was ich gesehen habe — und höre, wie ihr es erlebt habt.\u201C" },
+            { score: 0, text: "Wenn du jetzt lügst, gibt es Konsequenzen!", feedback: "Drohung statt Klärung. Das Kind lernt: gestehen ist gefährlich. Es wird beim nächsten Mal noch entschiedener leugnen.", pro: "\u201EWir klären erstmal, was passiert ist. Bewertung kommt später.\u201C" }
+          ]
+        },
+        {
+          quote: "Wenn die mich nicht immer ärgern würde, würde ich auch nichts machen!",
+          setting: "Drittklässlerin, hat einer Mitschülerin die Haare gezogen.",
+          context: "Beide weinen. Eine ist sichtbar verletzt, die andere sucht sofort die Begründung.",
+          focus: "Validieren UND Begrenzen — ohne mitzugehen",
+          options: [
+            { score: 3, text: "Dass dich das ärgert, kann ich gut verstehen. Und Haareziehen geht trotzdem nicht. Beides stimmt gleichzeitig.", feedback: "Sehr gut. Sie nehmen das Erleben ernst und lassen die Tat trotzdem nicht durchgehen. Das ist die Kernkunst beim Schuldverschieben: nicht in die Rechtfertigung mitgehen.", pro: "\u201EDein Ärger ist verständlich. Haareziehen ist trotzdem nicht okay.\u201C" },
+            { score: 1, text: "Was hat sie denn gemacht? Erzähl mal.", feedback: "Bleibt im Rechtfertigungsmodus stecken. Die andere wird zur Mitangeklagten, ohne dass das Haareziehen klar wird.", pro: "\u201EErst sprechen wir über das Haareziehen. Was die andere gemacht hat, klären wir danach.\u201C" },
+            { score: 0, text: "Egal was sie gemacht hat, du hast Haare gezogen.", feedback: "Zu hart. Sie schneiden die Validierung ab. Das Kind fühlt sich nicht gehört und wird beim nächsten Mal mit noch größerem Anlauf rechtfertigen.", pro: "\u201EIch höre dich, dass du dich geärgert hast — und Haareziehen geht trotzdem nicht.\u201C" }
+          ]
+        },
+        {
+          quote: "Das war nicht ich, das waren die anderen!",
+          setting: "Drei Sechstklässler, ein umgekippter Mülleimer auf dem Pausenhof.",
+          context: "Alle drei zeigen gleichzeitig aufeinander. Niemand will dabei gewesen sein.",
+          focus: "Gruppendynamik einzeln klären",
+          options: [
+            { score: 3, text: "Ich höre euch nacheinander an, jeden für sich, ohne dass die anderen dazwischenreden. Dann reden wir, was als Nächstes passiert.", feedback: "Sehr gut. Getrenntes Hören durchbricht die Gruppendynamik. So entsteht Raum, in dem jeder Verantwortung übernehmen kann, ohne das Gesicht vor der Gruppe zu verlieren.", pro: "\u201EWir reden gleich einzeln. Das, was du sagst, hört nur ich — nicht die anderen.\u201C" },
+            { score: 1, text: "Solange ihr euch gegenseitig die Schuld gebt, kommen wir nicht weiter.", feedback: "Beobachtung stimmt, aber es fehlt der Vorschlag, wie es weitergehen kann. Die Kinder bleiben in der Schleife stecken.", pro: "\u201EIch höre euch einzeln. Dann ist klar, wer welchen Anteil hatte.\u201C" },
+            { score: 0, text: "Dann seid ihr alle drei dran.", feedback: "Sippenhaft. Das Unrechtsgefühl wächst, der Lerneffekt ist null. Alle drei lernen: ehrlich sein lohnt sich nicht.", pro: "\u201EWir klären erst — die Konsequenz richtet sich nach dem, was ihr getan habt.\u201C" }
+          ]
+        }
+      ]
+    },
+    {
+      id: "opferrolle",
+      tag: "Opferrolle",
+      title: "\u201ENiemand mag mich\u201C",
+      why: "Wer in der Opferrolle bleibt, kann nicht handeln. Erst wenn die Erfahrung ernst genommen ist, lässt sich das Bild öffnen — ohne sie kleinzureden.",
+      cases: [
+        {
+          quote: "Niemand mag mich. Immer ich.",
+          setting: "Fünfte Klasse, Mädchen sitzt allein auf der Bank nach dem Sportunterricht.",
+          context: "Zum dritten Mal in dieser Woche wurde sie beim Mannschaftswählen zuletzt gewählt.",
+          focus: "Erfahrung hören, ohne sie zu zementieren",
+          options: [
+            { score: 3, text: "Das klingt wirklich anstrengend. Erzähl mir, was heute passiert ist — wo hattest du das Gefühl, dass es dich besonders trifft?", feedback: "Sehr gut. Sie validieren das Gefühl und führen behutsam vom Pauschalsatz zu einer konkreten Situation, in der sich das Bild bearbeiten lässt.", pro: "\u201EDas Gefühl ist hart. Was war heute der Moment, in dem es am meisten weh getan hat?\u201C" },
+            { score: 1, text: "Stimmt doch gar nicht, du hast doch deine Freundin Lisa.", feedback: "Gut gemeint, aber Sie wegerklären, was sie fühlt. Sie zieht sich noch tiefer in die Rolle zurück, weil ihr Erleben nicht ankommt.", pro: "\u201EMit Lisa läuft es. Und trotzdem fühlt sich das hier gerade so an. Beides stimmt.\u201C" },
+            { score: 0, text: "Wenn du immer so guckst, will auch keiner mit dir spielen.", feedback: "Schuld verlagert sich auf das Kind. Die Botschaft: \u201EDu bist selbst schuld an deinem Schmerz.\u201C Verstärkt die Opferrolle paradoxerweise.", pro: "\u201ELass uns erst hören, was passiert ist — bevor wir an Lösungen denken.\u201C" }
+          ]
+        },
+        {
+          quote: "Die hassen mich alle. Ich bin scheiße.",
+          setting: "Sechstklässler nach einem Streit in der Kleingruppe beim Gruppenarbeit.",
+          context: "Er ist aus dem Klassenzimmer geflüchtet, sitzt jetzt im Treppenhaus, Kapuze auf, Augen rot.",
+          focus: "Selbstabwertung nicht bestätigen, Gefühl trotzdem ernst nehmen",
+          options: [
+            { score: 3, text: "Dass du dich gerade so fühlst, kann ich gut nachvollziehen. Lass uns kurz schauen, was heute genau passiert ist — und was wirklich gesagt wurde.", feedback: "Sehr gut. Sie validieren das Gefühl, ohne den Selbst-Vorwurf zu wiederholen. Dann führen Sie zur Beobachtung, in der das Selbstbild differenziert werden kann.", pro: "\u201EDas Gefühl ist groß. Was wurde wirklich gesagt — und was hast du daraus gemacht?\u201C" },
+            { score: 1, text: "Du bist nicht scheiße. Du hast doch so viele Stärken.", feedback: "Nett gemeinte Beruhigung. Sie lässt das Erleben aber unberührt — und tippt mit dem Kopf gegen ein gefühltes Bild. Das funktioniert selten.", pro: "\u201EDas Gefühl, scheiße zu sein, ist gerade real. Lass uns schauen, was das ausgelöst hat.\u201C" },
+            { score: 0, text: "Stell dich doch nicht so an, das renkt sich wieder ein.", feedback: "Kleinreden. Verstärkt das Gefühl, dass mit ihm nicht ernsthaft gerechnet wird — und damit die Selbstabwertung.", pro: "\u201EIch nehme das ernst, was du gerade fühlst. Lass uns langsam dahinkommen, was passiert ist.\u201C" }
+          ]
+        },
+        {
+          quote: "Ich bin halt das schwarze Schaf der Klasse.",
+          setting: "Viertklässler nach mehrfacher Ermahnung in derselben Stunde.",
+          context: "Er sagt es nicht aggressiv, sondern resigniert, fast als feste Identität.",
+          focus: "Identifikation mit der Rolle vorsichtig auflösen",
+          options: [
+            { score: 3, text: "Das hast du jetzt schon ein paar Mal gesagt. Was passiert, wenn du dich selbst so siehst? Was würde sich ändern, wenn das nicht mehr stimmt?", feedback: "Sehr gut. Sie zeigen die Rolle als veränderbare Wahrnehmung, ohne ihm das Gefühl wegzunehmen. Das ist die Kernkunst bei verfestigter Opferrolle.", pro: "\u201EDas ist eine Rolle, kein Geburtsfehler. Wer wärst du, wenn das nicht stimmen würde?\u201C" },
+            { score: 1, text: "Du bist doch gar kein schwarzes Schaf, ich mag dich.", feedback: "Lieb gemeint, aber Sie treten mit einem Gegenbild gegen sein gewachsenes Selbstbild an. Das geht selten auf — die Beziehung zu Ihnen wird nicht zur Beziehung zur Klasse.", pro: "\u201EBei mir bist du keins — und in der Klasse fühlst du dich so. Was macht den Unterschied?\u201C" },
+            { score: 0, text: "Dann reiß dich halt zusammen und mach mal mit.", feedback: "Bestätigt indirekt: er ist das Problem. Die Rolle wird zementiert.", pro: "\u201EWenn das Gefühl bleibt, müssen wir es ansehen, nicht überspielen.\u201C" }
+          ]
+        },
+        {
+          quote: "Egal was ich mache, es ist falsch.",
+          setting: "Drittklässler nach Tadel der Lehrerin im Klassenraum.",
+          context: "Er sitzt zusammengesackt am Platz, der Stift in der Hand, der Block leer.",
+          focus: "Frustration anerkennen ohne zu beschwichtigen",
+          options: [
+            { score: 3, text: "Du hast das Gefühl, du machst gerade vieles richtig und es wird trotzdem kritisiert. Das frustriert. Lass uns das eine, was vorhin passiert ist, mal in Ruhe anschauen.", feedback: "Sehr gut. Sie würdigen das Erleben ohne Korrektur und führen dann von der Pauschalwahrnehmung zur konkreten Situation, in der differenziert werden kann.", pro: "\u201EDas Frustgefühl höre ich. Lass uns die eine Situation in Ruhe ansehen.\u201C" },
+            { score: 1, text: "Du machst doch ganz viel richtig.", feedback: "Generelles Lob lässt das konkrete Erlebnis unberührt. Er weiß nicht, was er anders machen kann — die Frustration bleibt.", pro: "\u201EVieles geht gut. Was war es jetzt genau, das nicht gut ankam?\u201C" },
+            { score: 0, text: "Dann mach es halt das nächste Mal richtig.", feedback: "Verstärkt das Gefühl, immer falsch zu liegen. Die Selbstabwertung wächst, die Mitarbeit sinkt.", pro: "\u201EWir schauen uns die eine Sache an. Beim nächsten Mal weißt du dann, worauf es ankommt.\u201C" }
+          ]
+        }
+      ]
+    },
+    {
+      id: "eskalation",
+      tag: "Eskalation",
+      title: "\u201EIch knall dich gleich!\u201C",
+      why: "Bei steigender Aufladung ist jede inhaltliche Klärung verschwendet. Erst die Energie aus dem System nehmen, dann reden.",
+      cases: [
+        {
+          quote: "Wenn du das nochmal sagst, hau ich dir eine!",
+          setting: "Vierte Klasse, zwei Jungen auf dem Pausenhof, Abstand zwei Meter, Fäuste geballt.",
+          context: "Beide haben sich gegenseitig provoziert. Die Aufladung ist sichtbar, andere Kinder bleiben stehen.",
+          focus: "Eskalation stoppen, körperliche Distanz schaffen",
+          options: [
+            { score: 3, text: "Stopp. Beide einen Schritt zurück. Ich rede gleich mit jedem von euch — erst wir drei sortieren das, dann reden wir, nicht mit den Fäusten.", feedback: "Sehr gut. Klare Stop-Ansage, körperliche Distanz, dann Ankündigung des Vorgehens. Genau das nimmt die Aufladung raus.", pro: "\u201EStopp. Abstand. Dann reden wir nacheinander.\u201C" },
+            { score: 1, text: "Was ist denn los, was hat er denn gesagt?", feedback: "Sofort inhaltliche Klärung — bei dieser Aufladung verfrüht. Solange die Fäuste nicht entspannt sind, hört keiner zu.", pro: "\u201EErst Abstand und durchatmen. Dann höre ich euch nacheinander.\u201C" },
+            { score: 0, text: "Wenn du auch nur einen Finger hebst, gibt's Ärger!", feedback: "Drohung gegen Drohung. Sie selbst eskalieren mit. Das Kind lernt: Stärke gewinnt — nicht Ruhe.", pro: "\u201EIch gehe nicht in den Kampf mit dir. Aber Schläge lasse ich nicht zu.\u201C" }
+          ]
+        },
+        {
+          quote: "Heute nach der Schule machen wir den fertig!",
+          setting: "Gruppe von Fünftklässlern auf dem Schulhof, eine sagt das laut über einen Mitschüler.",
+          context: "Drei stehen zusammen, lachen kurz, gehen dann auseinander, als sie Sie sehen.",
+          focus: "Drohung ernst nehmen, ohne Panik",
+          options: [
+            { score: 3, text: "Stopp. Das, was du gerade gesagt hast, kann ich nicht stehen lassen. Wir reden jetzt sofort hier, dann mit dem, um den es geht. Heute nach der Schule passiert nichts.", feedback: "Sehr gut. Klare Grenze, ruhige Sprache, klare Ansage, was als Nächstes passiert — und ein Schutzauftrag, der mitschwingt, ohne dramatisch zu werden.", pro: "\u201EWas du gesagt hast, ist eine Ansage. Wir klären das jetzt — nicht später auf der Straße.\u201C" },
+            { score: 1, text: "Das macht ihr ja wohl nicht ernsthaft, oder?", feedback: "Relativiert die Drohung und signalisiert Unsicherheit. Genau das nutzen Gruppen aus.", pro: "\u201EOb das ernst gemeint war, klären wir hier — nicht erst, wenn etwas passiert ist.\u201C" },
+            { score: 0, text: "Wenn ihr das wirklich macht, fliegt ihr von der Schule!", feedback: "Drohung gegen Drohung. Geht am Konflikt vorbei. Die Gruppe wird vorsichtiger, aber nicht reflektierter.", pro: "\u201EIch bin verpflichtet, eingreifen — und genauso verpflichtet, mit euch zu reden.\u201C" }
+          ]
+        },
+        {
+          quote: "Ich knall dich gleich!",
+          setting: "Zweitklässler, hochrot, hebt die Hand.",
+          context: "Sehr kleiner Junge, der selten bedrohlich wirkt — aber sichtbar überfordert.",
+          focus: "Sofort-Stop ohne moralische Belehrung",
+          options: [
+            { score: 3, text: "Stopp. Hände unten, Augen zu mir. Wir atmen gleich zusammen kurz durch und reden dann.", feedback: "Sehr gut. Körperliche Anweisung, Atemraum, Beziehungssignal — genau das, was ein zweite Klässer in heißer Lage braucht.", pro: "\u201EHände runter. Schau mich an. Erstmal Luft holen.\u201C" },
+            { score: 1, text: "Du knallst hier gar nichts.", feedback: "Formal richtig, aber ohne Brücke zur Beruhigung. Das Kind ist im roten Bereich, eine bloße Verneinung erreicht es nicht.", pro: "\u201EStopp — und dann reden wir, was los ist.\u201C" },
+            { score: 0, text: "Wenn du jetzt schlägst, kommst du zum Direktor.", feedback: "Drohung in heißer Lage erhöht den Druck. Bei einem Zweitklässler in Affekt ist das pädagogisch sinnlos.", pro: "\u201EErst durchatmen, dann verstehen. Konsequenz kommt nach der Klärung.\u201C" }
+          ]
+        },
+        {
+          quote: "Komm wir warten an der Bushaltestelle auf den.",
+          setting: "Drittklässler-Gruppe auf dem Heimweg, eine sagt es einer anderen halblaut.",
+          context: "Sie sind auf dem Weg zur Bushaltestelle. Der Mitschüler, um den es geht, ist ein paar Meter voraus.",
+          focus: "Verabredungen zur Gewalt ernst nehmen, Schutzauftrag",
+          options: [
+            { score: 3, text: "Das, was du gerade gesagt hast, betrifft die Sicherheit eines Mitschülers — und auch eure. Wir gehen jetzt zusammen ins Büro und reden in Ruhe. Bus heute fährt nicht ohne Klärung.", feedback: "Sehr gut. Klare Linie, Schutzauftrag, kein Drama, kein moralisierendes Schimpfen. Die Botschaft: das wird ernst genommen.", pro: "\u201EDas geht nicht unter. Wir klären das jetzt zusammen.\u201C" },
+            { score: 1, text: "Ihr macht das doch hoffentlich nicht ernst.", feedback: "Verniedlicht eine Drohung, die ein Schutzauftrag ist. Auch wenn es ungeschickt formuliert ist — Sie dürfen nicht hoffen, sondern müssen klären.", pro: "\u201EDas wird ernst genommen, unabhängig davon, ob ihr es so meint.\u201C" },
+            { score: 0, text: "Macht das, was ihr wollt, ich bin hier nicht euer Babysitter.", feedback: "Verantwortung abgeben in einer Situation mit Schutzauftrag. Auch außerhalb des Schulgeländes können Sie das nicht ignorieren.", pro: "\u201EBei einer Drohung wie dieser muss ich handeln, auch außerhalb der Schule.\u201C" }
+          ]
+        }
+      ]
+    },
+    {
+      id: "gerechtigkeit",
+      tag: "Gerechtigkeitsforderung",
+      title: "\u201EAber er auch!\u201C",
+      why: "Hinter \u201Eaber er auch\u201C steckt das Gefühl, ungerecht behandelt zu werden. Es braucht eine sichtbare, gemeinsame Vereinbarung — Klären reicht nicht.",
+      cases: [
+        {
+          quote: "Aber der hat doch auch! Wieso krieg ich Stress?",
+          setting: "Vierte Klasse, beim Verteilen einer Konsequenz nach einem Streit.",
+          context: "Sie haben ihn ermahnt. Er sieht den anderen, der seiner Meinung nach gleich beteiligt war, ungeschoren davonkommen.",
+          focus: "Gerechtigkeitsempfinden ernst nehmen, ohne aufzurechnen",
+          options: [
+            { score: 3, text: "Dein Punkt ist berechtigt. Wir klären das, was du gemacht hast, hier. Was er gemacht hat, klären wir auch — danach. Beides bleibt nicht unbeachtet.", feedback: "Sehr gut. Sie nehmen die Gerechtigkeitswahrnehmung ernst und lassen den aktuellen Vorgang trotzdem nicht entgleiten. Das ist die Kernkunst.", pro: "\u201EDass das ungerecht wirkt, verstehe ich — und beide Vorgänge werden geklärt.\u201C" },
+            { score: 1, text: "Jetzt geht es aber erstmal um dich.", feedback: "Formal richtig, verstärkt aber das Gefühl der Ungerechtigkeit. Das Kind macht zu, weil es sich übergangen fühlt.", pro: "\u201EWir reden zuerst über deinen Anteil — der andere wird gleich danach geklärt.\u201C" },
+            { score: 0, text: "Mich interessiert nicht, was die anderen machen. Du bist dran.", feedback: "Bestätigt das Willkürerleben. Das Kind lernt: Erwachsene strafen, wer ihnen gerade unter die Augen kommt.", pro: "\u201EIch klär beide Seiten — auch den anderen Anteil.\u201C" }
+          ]
+        },
+        {
+          quote: "Das ist voll unfair! Die anderen dürfen das auch!",
+          setting: "Fünftklässlerin im Klassenrat, beim Festlegen der Pausenregeln.",
+          context: "Es geht um Smartphones in der Pause. Sie sieht andere unbeobachtet zocken, sie selbst wurde gerade ermahnt.",
+          focus: "Regelklarheit, gemeinsame Vereinbarung",
+          options: [
+            { score: 3, text: "Wenn du sagst, andere dürfen das auch, dann lass uns das gemeinsam anschauen. Welche Regeln gelten für alle? Was ändert sich, wenn wir das hier gemeinsam festlegen?", feedback: "Sehr gut. Sie führen vom individuellen Vorwurf zur gemeinsamen Norm — und machen sichtbar, was gilt.", pro: "\u201ELass uns das hier zusammen klären, was für alle gleich gilt.\u201C" },
+            { score: 1, text: "Das stimmt nicht, niemand darf das.", feedback: "Bloße Zurückweisung. Sie hat aber gesehen, dass es passiert. Wenn Sie verleugnen, verlieren Sie Glaubwürdigkeit.", pro: "\u201EWenn du das beobachtest, beziehen wir das mit ein — die Regel gilt für alle.\u201C" },
+            { score: 0, text: "Bei mir gilt das eben. Punkt.", feedback: "Autoritärer Schluss ohne Begründung. Die Regel wird befolgt, bis Sie wegsehen — der Lerneffekt ist null.", pro: "\u201EDie Regel hat einen Grund. Lass uns den klären, dann wird sie tragfähig.\u201C" }
+          ]
+        },
+        {
+          quote: "Warum darf die immer und ich nie?",
+          setting: "Drittklässlerin am Schluss der Stunde, beim Aufräumen.",
+          context: "Sie zeigt auf eine Mitschülerin, die schon gehen darf, weil sie früher fertig war.",
+          focus: "Wahrnehmung würdigen, ohne ins Aufrechnen zu gehen",
+          options: [
+            { score: 3, text: "Du hast den Eindruck, dass es ungerecht zugeht. Lass uns mal gemeinsam aufschreiben, was wem wann erlaubt war — und schauen, ob wir eine Vereinbarung finden, die für alle gilt.", feedback: "Sehr gut. Sie würdigen die Wahrnehmung und machen das System sichtbar. Das löst auch jüngere Kinder aus dem diffusen Ungerechtigkeitsgefühl.", pro: "\u201ELass uns sichtbar machen, was wann gilt — dann wird es klarer.\u201C" },
+            { score: 1, text: "Stimmt doch gar nicht, du darfst auch viel.", feedback: "Widerspricht ohne den Punkt anzuerkennen. Das Kind fühlt sich nicht gehört.", pro: "\u201EIn deiner Wahrnehmung stimmt das. Lass uns hingucken, woher das kommt.\u201C" },
+            { score: 0, text: "Hör auf zu jammern und mach deine Aufgabe.", feedback: "Wischt das Anliegen weg. Die Botschaft: Ungerechtigkeit ansprechen lohnt sich nicht — eine schlechte Lektion.", pro: "\u201EIch nehm dein Empfinden ernst — und wir klären es nach der Aufgabe.\u201C" }
+          ]
+        },
+        {
+          quote: "Wenn der das darf, dann darf ich das auch.",
+          setting: "Sechstklässler nach Sonderregelung für einen Klassenkameraden mit besonderem Förderbedarf.",
+          context: "Der Mitschüler hat einen Nachteilsausgleich. Sie können diesen aus Datenschutzgründen nicht offen begründen.",
+          focus: "Differenzieren ohne Eskalation",
+          options: [
+            { score: 3, text: "Es gibt Regeln, die für alle gleich sind, und es gibt Vereinbarungen, die unterschiedlich sind, weil Menschen unterschiedlich sind. Lass uns klären, welche du gerade meinst — und was dir wichtig ist.", feedback: "Sehr gut. Sie erklären das Prinzip ohne Details, nehmen das Anliegen ernst und öffnen einen Bearbeitungsraum.", pro: "\u201EManche Regeln gelten gleich, manche unterschiedlich — das ist nicht Willkür.\u201C" },
+            { score: 1, text: "Bei ihm ist das was Anderes. Lass es einfach gut sein.", feedback: "Schließt das Gespräch ab und hinterlässt das Gefühl der Ungleichbehandlung. Die Frage bleibt offen — und wird nächste Woche wiederkommen.", pro: "\u201EEs gibt einen Grund. Den kann ich aus Schutzgründen nicht erklären — aber das Prinzip schon.\u201C" },
+            { score: 0, text: "Du fängst jetzt nicht an, hier alles zu hinterfragen.", feedback: "Autoritäres Abschneiden. Verstärkt das Gefühl, dass Erwachsene Willkür ausüben — gerade beim Thema Gerechtigkeit gefährlich.", pro: "\u201EHinterfragen ist erlaubt — und ich erkläre dir das Prinzip dahinter.\u201C" }
+          ]
+        }
+      ]
+    },
+    {
+      id: "rueckzug",
+      tag: "Verweigerung/Rückzug",
+      title: "\u201ELass mich in Ruhe\u201C",
+      why: "Wer abblockt, hat oft das Vertrauen verloren oder fühlt sich bloßgestellt. Beziehung wiederherstellen geht vor Inhalt.",
+      cases: [
+        {
+          quote: "Mir egal. Macht doch was ihr wollt.",
+          setting: "Fünftklässler nach Streit, sitzt mit Kapuze auf, abgewandt am Fenster.",
+          context: "Drei Mitschüler hatten ihn geärgert. Die Klassenlehrerin hat eingegriffen — er zog sich zurück.",
+          focus: "Beziehung anbieten, ohne zu drängen",
+          options: [
+            { score: 3, text: "Ich bleib kurz hier sitzen, du musst nichts sagen. Wenn du gleich oder später reden willst, bin ich da.", feedback: "Sehr gut. Sie halten die Beziehung, nehmen den Druck raus, lassen ihm die Wahl. Genau das öffnet Rückzug — Druck schließt ihn.", pro: "\u201EIch bin da. Du musst nichts. Wenn du soweit bist, bist du soweit.\u201C" },
+            { score: 1, text: "Komm, jetzt sag schon, was los ist.", feedback: "Druck stößt den Rückzug noch tiefer. Auch wenn es freundlich gemeint ist — Sie nehmen ihm die Möglichkeit, in eigenem Tempo zu kommen.", pro: "\u201EIch frag nicht weiter. Wenn du was sagen willst, hör ich.\u201C" },
+            { score: 0, text: "Wenn dir alles egal ist, brauchen wir auch nicht zu reden.", feedback: "Zieht den Stecker und bestätigt den Rückzug. Die Botschaft: Egal-Sein wird belohnt mit Distanz von Ihrer Seite.", pro: "\u201EEgal-Sein ist ein Schutz. Ich bleib trotzdem im Angebot.\u201C" }
+          ]
+        },
+        {
+          quote: "Lass mich, ich red mit dir nicht.",
+          setting: "Viertklässlerin nach einer Ermahnung in der Stunde — es ging um Abschreiben.",
+          context: "Sie hatte das Heft der Banknachbarin offen vor sich. Sie fühlt sich öffentlich bloßgestellt.",
+          focus: "Rückzug nicht persönlich nehmen",
+          options: [
+            { score: 3, text: "Okay, das musst du jetzt nicht. Ich frag dich heute nicht weiter. Aber morgen würde ich gern verstehen, was dir wichtig ist.", feedback: "Sehr gut. Sie respektieren die Grenze, nehmen den Rückzug nicht persönlich und halten den Anschluss offen — das wahrt die Würde.", pro: "\u201EHeute nicht — und morgen schon. Ich bin nicht beleidigt.\u201C" },
+            { score: 1, text: "Aber dann lass uns wenigstens kurz drüber reden, damit wir es klären.", feedback: "Drückt durch. Sie ignorieren das Signal — die Klärung wird zur Pflichtübung, nicht zur Verständigung.", pro: "\u201EKlärung kann warten. Beziehung darf jetzt Pause haben.\u201C" },
+            { score: 0, text: "Wenn du mit mir nicht redest, kann ich dir auch nicht helfen.", feedback: "Druck als Beziehungsangebot getarnt. Das Kind erlebt Konditionalität — meine Hilfe gibt es nur, wenn du redest.", pro: "\u201EIch bin auch dann da, wenn du nicht reden willst — ohne Bedingung.\u201C" }
+          ]
+        },
+        {
+          quote: "Hau ab. Ich will allein sein.",
+          setting: "Drittklässler nach Schulhof-Konflikt, alleine in der Ecke des Pausenhofs.",
+          context: "Er hat geweint, jetzt sitzt er auf dem Boden, Knie an die Brust.",
+          focus: "Sicherheits-Check ohne Lasso",
+          options: [
+            { score: 3, text: "Okay. Ich gehe gleich weiter — ich will nur kurz wissen, ob es dir körperlich gut geht oder ob etwas passiert ist.", feedback: "Sehr gut. Sie respektieren die Autonomie, machen aber einen kurzen Sicherheits-Check. Genau die Balance, die Aufsicht braucht.", pro: "\u201EAllein-Sein ist okay. Ich check nur kurz, ob alles heil ist.\u201C" },
+            { score: 1, text: "Allein sein ist auch nicht gut, komm doch zur Gruppe.", feedback: "Überschreibt seinen Wunsch. In dem Moment will er gerade nicht in die Gruppe — und braucht Kontrolle über diesen kleinen Raum.", pro: "\u201EDu darfst kurz allein sein. Ich bin in der Nähe, wenn du was brauchst.\u201C" },
+            { score: 0, text: "Auf dem Pausenhof bist du nie allein, das weißt du.", feedback: "Formaler Hinweis, der das Bedürfnis übergeht. Keine Beziehungsanker, kein Verständnis.", pro: "\u201EAllein-Wollen ist ein Zeichen. Ich bin in Sichtweite, ohne dich zu drängen.\u201C" }
+          ]
+        },
+        {
+          quote: "Ist mir alles scheißegal.",
+          setting: "Sechstklässler nach Streit, schultert die Tasche und steht auf.",
+          context: "Er war kurz davor zu weinen, jetzt zwingt er sich in die coole Haltung.",
+          focus: "Unter dem \u201Eegal\u201C das Anliegen finden",
+          options: [
+            { score: 3, text: "Wenn alles wirklich egal wäre, würdest du nicht so gucken. Ich höre dich auch dann, wenn du es kurz machst — was ist dir gerade am meisten in die Quere gekommen?", feedback: "Sehr gut. Sie sehen unter der Oberfläche, ohne zu drängen, und bieten einen niedrigschwelligen Einstieg.", pro: "\u201EEgal ist ein Schutzwort. Ich höre dich, auch in einem Satz.\u201C" },
+            { score: 1, text: "Komm, das ist es ja nicht wirklich.", feedback: "Ignoriert seine Sprache und stellt fest, was er fühlt. Er muss sich rechtfertigen, bevor er ankommt.", pro: "\u201EIch nehm das Wort nicht wörtlich — und gleichzeitig ernst.\u201C" },
+            { score: 0, text: "Wenn dir alles egal ist, dann mach was du willst.", feedback: "Bestätigt den Rückzug und entzieht die Beziehung. Genau das ist die Botschaft, die das Coolness-Schutzschild bestätigt.", pro: "\u201EIch bleib in Reichweite — auch ohne Reaktion von dir.\u201C" }
+          ]
+        }
+      ]
+    },
+    {
+      id: "ausgrenzung",
+      tag: "Ausgrenzung",
+      title: "„Sie gehört nicht zu uns“",
+      why: "Ausgrenzung ist nicht offene Eskalation, sondern subtile soziale Mechanik. Wer hier zu schnell schimpft oder belehrt, treibt sie tiefer ins Verborgene.",
+      cases: [
+        {
+          quote: "Sie passt halt einfach nicht zu uns.",
+          setting: "Drei Mädchen in der Pause, eine vierte steht abseits.",
+          context: "Die abseits Stehende wurde gestern noch akzeptiert. Heute herrscht plötzlich Distanz.",
+          focus: "Subtilität ohne Beschämung benennen",
+          options: [
+            { score: 3, text: "Was meinst du genau mit „passt nicht\"? Lass uns mal aufschreiben, was du beobachtet hast — und was es bedeutet, wenn jemand „nicht passt\".", feedback: "Sehr gut. Sie machen die diffuse Aussage konkret und führen zur Reflexion, ohne zu beschämen. Genau das ist der Schlüssel bei Ausgrenzungs-Anbahnung.", pro: "„Was heißt das genau? Was hast du beobachtet?“" },
+            { score: 1, text: "Das ist nicht nett, ihr müsst sie auch mitspielen lassen.", feedback: "Moralisch korrekt, aber an der Dynamik vorbei. Wer „muss\" hört, geht in den Widerstand — und macht es heimlicher.", pro: "„Lass uns klären, was hinter dem „passt nicht\" steckt — bevor wir Regeln aufstellen.“" },
+            { score: 0, text: "Wer so etwas sagt, ist eine Mobberin.", feedback: "Stempel ohne Klärung. Beschämt das Kind und treibt die Ausgrenzung in den unsichtbaren Bereich. Pädagogisch kontraproduktiv.", pro: "„Das Verhalten kann mobbing-ähnlich werden — lass uns hingucken, bevor wir es so nennen.“" }
+          ]
+        },
+        {
+          quote: "Wir spielen heute nicht mit der, die ist immer so kindisch.",
+          setting: "Vor der Pause, eine Gruppe von Viertklässler:innen entscheidet kollektiv.",
+          context: "Das ausgeschlossene Kind hört es mit, dreht sich weg.",
+          focus: "Kollektives Ausschließen sichtbar machen",
+          options: [
+            { score: 3, text: "Was passiert, wenn ihr sie ausschließt? Und was würde sich verändern, wenn ihr sie heute mal dabei hättet — was wäre euer Risiko?", feedback: "Sehr gut. Sie führen zur Konsequenzen-Klärung und zur Selbstreflexion, ohne moralisch zu sein. So bekommen Kinder Verantwortungsgefühl, statt Trotz.", pro: "„Was passiert mit ihr — und was passiert mit euch — wenn ihr sie heute draußen lasst?“" },
+            { score: 1, text: "Niemand wird auf diesem Schulhof ausgeschlossen, das ist hier so Regel.", feedback: "Regel statt Reflexion. Die Kinder befolgen vielleicht den Buchstaben — aber lernen nichts über die Wirkung ihres Tuns.", pro: "„Die Regel hat einen Grund. Lass uns den Grund verstehen, dann wird sie tragfähig.“" },
+            { score: 0, text: "Ihr seid wirklich gemein, schämt euch.", feedback: "Beschämung erzeugt Gegenposition. Die Kinder werden stolz darauf, schlimm zu sein — oder lassen es heimlich weiterlaufen.", pro: "„Ich sehe, was hier passiert — und ich möchte, dass ihr es auch seht.“" }
+          ]
+        },
+        {
+          quote: "Niemand setzt sich neben mich, weil ich angeblich stinke.",
+          setting: "Sechstklässler nach dem Sitzwechsel, sitzt jetzt allein in der letzten Reihe.",
+          context: "Schon mehrfach hat er das angesprochen, bisher ohne Reaktion seitens der Lehrkräfte.",
+          focus: "Wahrnehmung ernst nehmen, ohne in Aktionismus zu verfallen",
+          options: [
+            { score: 3, text: "Das ist eine harte Sache, das auszusprechen. Erzähl mir, was heute genau passiert ist — wer hat was gesagt, und wann?", feedback: "Sehr gut. Sie würdigen den Mut zur Aussprache und kommen über Konkretisierung in die Bearbeitbarkeit. Pauschal-Antworten verschlimmern es.", pro: "„Das anzusprechen, war ein wichtiger Schritt. Was war heute der konkrete Moment?“" },
+            { score: 1, text: "Das stimmt doch sicher nicht. Du bist doch ganz normal.", feedback: "Wegerklären. Das Erleben wird damit nicht ernst genommen — und das nächste Mal traut er sich nicht mehr.", pro: "„Das Gefühl ist real — egal ob die Aussage stimmt. Lass uns hingucken.“" },
+            { score: 0, text: "Dann zeig mal, geh gleich mal duschen vor der Schule.", feedback: "Pädagogisch fatal. Sie geben der Beleidigung implizit recht und verlagern die Verantwortung aufs Opfer. Bitte nie.", pro: "„Was die anderen sagen, ist nicht dein Problem — das ist deren Verhalten.“" }
+          ]
+        },
+        {
+          quote: "Die ist die Neue, die kennt eh keiner.",
+          setting: "Erste Wochen des Schuljahrs, neue Schülerin steht einzeln auf dem Pausenhof.",
+          context: "Eine kleine Gruppe steht in der Nähe, lacht über etwas anderes — und zeigt dabei mehrfach in ihre Richtung.",
+          focus: "Schwellensituation für neue Schüler:innen",
+          options: [
+            { score: 3, text: "Wer von euch erinnert sich, wie es war, neu zu sein? Was hätte euch damals geholfen? Wer übernimmt heute die Begleitung in der Pause?", feedback: "Sehr gut. Perspektivwechsel und Verantwortungsübergabe — beides macht Kinder zu Mit-Gestaltern, statt sie nur zu ermahnen.", pro: "„Erinnert ihr euch, wie das war? Wer macht heute den ersten Schritt?“" },
+            { score: 1, text: "Geht doch mal hin und stellt euch vor.", feedback: "Anweisung ohne Brücke. Die Kinder gehen vielleicht hin, aber unwillig — die Beziehung bleibt brüchig.", pro: "„Wer hat Lust, heute mal hinzugehen? Was würdet ihr fragen wollen?“" },
+            { score: 0, text: "Lass die mal allein, sie wird sich schon einleben.", feedback: "Laissez-faire bei einer Eingliederungs-Phase mit hohem Risiko. Wenn das Muster sich verfestigt, ist es schwer wieder aufzubrechen.", pro: "„Erste Wochen sind entscheidend — ich mische mich bewusst ein.“" }
+          ]
+        }
+      ]
+    },
+    {
+      id: "triangulation",
+      tag: "Triangulation",
+      title: "„Ich sag's der Frau Müller!“",
+      why: "Petzen ist nicht einfach Lästigkeit — es ist ein Signal, dass das Kind keinen anderen Weg sieht. Wer es kleinredet, übersieht das Anliegen.",
+      cases: [
+        {
+          quote: "Ich sag das gleich der Frau Müller!",
+          setting: "Erstklässlerin, kommt zur Pausenaufsicht gerannt, atemlos.",
+          context: "Sie hat Tränen in den Augen, zeigt mit dem Finger zu einer Gruppe von Kindern.",
+          focus: "Petzen als Hilfesuche verstehen",
+          options: [
+            { score: 3, text: "Erzähl mir, was passiert ist — und was du dir gerade wünschst, dass ich tue.", feedback: "Sehr gut. Sie hören zuerst und machen das Bedürfnis sichtbar. Damit lernt das Kind: ansprechen lohnt sich, und ich darf mitbestimmen, was als Nächstes passiert.", pro: "„Ich hör dir zu. Was wünschst du dir gerade?“" },
+            { score: 1, text: "Ach, Petzen ist nicht so toll. Klär das doch erstmal selbst.", feedback: "Belehrung ignoriert das Bedürfnis. Wer Hilfe sucht und Belehrung bekommt, holt sich beim nächsten Mal keine Hilfe mehr.", pro: "„Ich hör erstmal — und dann schauen wir, was ihr selbst klären könnt.“" },
+            { score: 0, text: "Das gehört nicht zu mir, geh damit zur Klassenlehrerin.", feedback: "Triangulation weiterreichen, ohne dass das Kind irgendwo ankommt. Das ist genau das Gegenteil von dem, was ein Hilfesuche-Signal braucht.", pro: "„Ich nehm das jetzt erst mal an. Wir entscheiden gemeinsam, wer was macht.“" }
+          ]
+        },
+        {
+          quote: "Mein Papa ruft sofort beim Direktor an, wenn ihr nichts macht!",
+          setting: "Drittklässler nach Streit auf dem Pausenhof.",
+          context: "Er ist sichtbar aufgewühlt, weiß aber, dass sein Vater einflussreich ist und nutzt das.",
+          focus: "Eltern-Drohung als Signal hören",
+          options: [
+            { score: 3, text: "Dass dir das so wichtig ist, dass du Papa einschalten willst, ist ein klares Signal. Lass uns hier zusammen anschauen, was passiert ist — bevor du es zuhause weiterträgst.", feedback: "Sehr gut. Sie nehmen das Signal hinter der Drohung ernst und holen die Klärung ins Hier — ohne sich einschüchtern zu lassen.", pro: "„Wenn du Papa anrufen willst, ist das wichtig. Was sagst du ihm — und was klären wir vorher hier?“" },
+            { score: 1, text: "Dein Papa kann gerne anrufen, das machen wir hier trotzdem zuerst.", feedback: "Formal richtig, aber kühler Reflex. Sie verpassen, das Anliegen hinter der Drohung zu sehen.", pro: "„Ich nehme die Drohung nicht persönlich. Lass uns klären, was du brauchst.“" },
+            { score: 0, text: "Dann ruf halt deinen Papa an, das ändert hier gar nichts.", feedback: "Entwertung. Eskaliert die Situation, weil das Kind sich gehört noch missverstanden fühlt — und genau dann holt es Verstärkung.", pro: "„Deine Wut ist verständlich. Lass uns hier eine Lösung suchen.“" }
+          ]
+        },
+        {
+          quote: "Ich erzähl das im Elternbeirat, wenn das so weitergeht!",
+          setting: "Sechstklässlerin, deren Mutter im Elternbeirat sitzt, nach Konflikt mit Mitschülerin.",
+          context: "Sie hat sich nach mehreren Vorfällen ausgegrenzt gefühlt und keine Reaktion gespürt.",
+          focus: "Triangulation über institutionelle Macht",
+          options: [
+            { score: 3, text: "Das ist eine ernste Ankündigung — und ich nehme sie ernst. Bevor du das zuhause weiterträgst, lass uns hier zusammen klären, was du im Beirat ansprechen möchtest.", feedback: "Sehr gut. Sie nehmen den Ernst auf, lassen sich aber nicht einschüchtern. Sie binden ein, statt abzuwehren — und schaffen Verbindlichkeit.", pro: "„Wenn das im Beirat besprochen werden soll, möchte ich gewährleisten, dass beide Seiten gehört werden.“" },
+            { score: 1, text: "Was im Elternbeirat besprochen wird, kann ich nicht verhindern.", feedback: "Kapitulieren. Die Klärung wird nach außen verlagert, das pädagogische Beziehungsangebot bleibt aus.", pro: "„Sie haben das Recht, das anzusprechen. Hier in der Schule können wir es trotzdem zuerst klären.“" },
+            { score: 0, text: "Dann ist das eben so, dann reden wir hier nicht mehr.", feedback: "Tür zuschlagen. Genau die Eskalation, die das Kind eigentlich vermeiden wollte.", pro: "„Auch wenn das eskaliert, halte ich die Beziehung — gerade dann.“" }
+          ]
+        },
+        {
+          quote: "Ich petze ja sowieso nicht, das macht ja nichts.",
+          setting: "Fünftklässler nach mehreren ungeklärten Übergriffen, hat die Klärung aufgegeben.",
+          context: "Er sagt es eher resigniert als zynisch — und schaut weg, während er es sagt.",
+          focus: "Resignation hinter scheinbarer Coolness",
+          options: [
+            { score: 3, text: "Wenn du das Gefühl hast, dass das nichts bringt, ist das wichtig zu wissen. Erzähl mir, was schon mal nicht funktioniert hat — dann verstehe ich, woran wir arbeiten müssen.", feedback: "Sehr gut. Sie nehmen die Resignation als Information an, statt sie wegzuwischen. Das ist die Tür zu echter Veränderung.", pro: "„Dass du das aufgegeben hast, ist eine wichtige Rückmeldung an mich.“" },
+            { score: 1, text: "Doch, du musst dich melden, sonst kann ich dir nicht helfen.", feedback: "Verlangt Bringschuld vom Kind, das schon mehrfach nicht erreicht wurde. Verstärkt die Resignation.", pro: "„Ich verstehe, dass du es aufgegeben hast — und ich bleib trotzdem im Angebot.“" },
+            { score: 0, text: "Ja, dann frag dich mal, woran das liegt.", feedback: "Wischt das Anliegen weg und schiebt es ihm zu. Das Kind lernt: Selbstverantwortung heißt allein bleiben.", pro: "„Wir schauen zusammen hin, woran das liegt — nicht du allein.“" }
+          ]
+        }
+      ]
+    },
+    {
+      id: "eigentum",
+      tag: "Eigentum",
+      title: "„Das ist meins!“",
+      why: "Konflikte um Besitz wirken klein, sind für Kinder aber oft groß — sie verhandeln Identität, Macht und Vertrauen. Schnelle Schiedsrichter-Urteile lassen niemanden lernen.",
+      cases: [
+        {
+          quote: "Der hat mein Heft kaputt gemacht!",
+          setting: "Vierte Klasse, beide Jungen stehen vor der Tür, das Heft in der Hand.",
+          context: "Der Einband ist eingerissen, eine Seite zerknickt. Beide sind aufgebracht.",
+          focus: "Sachschaden ohne Tribunal klären",
+          options: [
+            { score: 3, text: "Lass uns das Heft zusammen anschauen, dann reden wir, wie ihr beide das wieder in Ordnung bringt.", feedback: "Sehr gut. Sache vor Schuld, dann gemeinsame Wiedergutmachung. Das ist die Logik, die Kinder von Erwachsenen lernen sollen.", pro: "„Erst die Sache, dann die Lösung — und die machen wir zusammen.“" },
+            { score: 1, text: "Wer hat es gemacht?", feedback: "Sofortige Schuldfrage übergeht die Sache selbst. Auch wenn die Frage berechtigt scheint — die Wiedergutmachung kommt zu kurz.", pro: "„Wir gucken zuerst auf das Heft. Wer was wann gemacht hat, kommt danach.“" },
+            { score: 0, text: "Dann musst du eben besser auf deine Sachen aufpassen.", feedback: "Opferbeschuldigung. Das Kind lernt: Ich bin selbst schuld, wenn andere meine Sachen kaputt machen. Pädagogisch falsch.", pro: "„Auf seine Sachen achten ist gut — und kaputt machen geht trotzdem nicht.“" }
+          ]
+        },
+        {
+          quote: "Die hat mir mein Etui geklaut, ich hab's gesehen!",
+          setting: "Drittklässlerin, zeigt auf die Banknachbarin.",
+          context: "Beide hatten heute Streit. Das Etui ist nicht in der Tasche — aber auch nicht eindeutig bei der anderen.",
+          focus: "Schwerer Vorwurf — sorgsam klären",
+          options: [
+            { score: 3, text: "Das ist ein schwerer Vorwurf. Lass uns gemeinsam nachschauen, was wirklich passiert ist — bevor wir es so nennen.", feedback: "Sehr gut. Sie nehmen den Vorwurf ernst, vermeiden aber Vorverurteilung. Der Begriff „klauen\" hat Folgen für beide Seiten.", pro: "„Bevor wir „klauen\" sagen — schauen wir nach, was passiert ist.“" },
+            { score: 1, text: "Bist du dir sicher? Schau erstmal in deiner Tasche nach.", feedback: "Sachlich nicht falsch, kann aber als Zweifel an ihrer Wahrnehmung verletzen. Besser: gemeinsam suchen, ohne Schuldfrage.", pro: "„Lass uns zusammen suchen, dann sehen wir weiter.“" },
+            { score: 0, text: "Dann zeig mal her, wir gucken mal in deinen Schulranzen.", feedback: "Verfahrenskontrolle ohne Klärung des Vorwurfs. Die Beschuldigte wird vorgeführt, der Konflikt nicht aufgearbeitet.", pro: "„Wir suchen das Etui zusammen — keine Tasche wird durchsucht.“" }
+          ]
+        },
+        {
+          quote: "Das ist mein Stift, den hab ich von Oma!",
+          setting: "Zweitklässlerin reißt einer anderen den Stift aus der Hand.",
+          context: "Die andere hatte den Stift kurz benutzt, ohne zu fragen. Der Stift hat eine emotionale Bedeutung.",
+          focus: "Emotionale Bedeutung und Grenze gleichzeitig",
+          options: [
+            { score: 3, text: "Der Stift hat eine besondere Bedeutung für dich, das verstehe ich. Und einfach reißen ist trotzdem nicht der richtige Weg. Lass uns das zusammen klären.", feedback: "Sehr gut. Bedeutung würdigen, Grenze setzen, Klärung anbieten — alles in einem Satz. Genau das löst Eigentums-Konflikte ohne Demütigung.", pro: "„Dass der dir wichtig ist, verstehe ich. Reißen geht trotzdem nicht.“" },
+            { score: 1, text: "Frag das nächste Mal, bevor du an die Sachen anderer gehst.", feedback: "Anweisung an die Falsche. Die Aktion „Reißen\" wird nicht thematisiert, die Bedeutung des Stifts auch nicht.", pro: "„Zuerst klären wir, was passiert ist. Dann reden wir über das Fragen.“" },
+            { score: 0, text: "Es ist nur ein Stift, jetzt mach kein Drama.", feedback: "Bedeutung kleinreden. Das Kind lernt: was mir wichtig ist, ist anderen egal — und meine Reaktion ist das Problem.", pro: "„Wenn der Stift dir so viel bedeutet, ist das kein Drama, sondern wichtig.“" }
+          ]
+        },
+        {
+          quote: "Ich hab das nur ausgeliehen, ich wollte das nicht klauen!",
+          setting: "Fünftklässlerin, die einen Schal mitgenommen hat, ohne zu fragen.",
+          context: "Der Schal lag in der Garderobe, sie hat ihn drei Tage später zurückgebracht — die Besitzerin merkte ihn aber als verschwunden.",
+          focus: "Sprachliche Differenzierung Diebstahl/Leihe",
+          options: [
+            { score: 3, text: "Ausleihen heißt, dass jemand zustimmt — sonst ist es nehmen. Das müssen wir auseinanderhalten. Erzähl mir, wie das passiert ist.", feedback: "Sehr gut. Sie klären den Begriff sauber, ohne moralische Wertung — und schaffen damit Lernbedingungen.", pro: "„Ausleihen braucht Zustimmung. Lass uns hingucken, wie das gelaufen ist.“" },
+            { score: 1, text: "Du musst halt fragen, bevor du etwas nimmst.", feedback: "Anweisung, ohne dass das Wort „klauen\" geklärt ist. Das Kind kann mit dem Vorwurf nichts anfangen.", pro: "„Wir trennen erstmal die Begriffe — dann reden wir über das Fragen.“" },
+            { score: 0, text: "Klauen ist klauen, lüg dich nicht raus.", feedback: "Vorverurteilung schließt Lerneffekt aus. Das Kind verteidigt sich, ohne zu verstehen, warum es überhaupt anders sehen sollte.", pro: "„Der Begriff hat Gewicht. Lass uns klären, was wirklich passiert ist.“" }
+          ]
+        }
+      ]
+    }
+  ];
+
+  // Mapping für Auswertung pro Grundmuster
+  const PATTERN_BY_LEVEL = {
+    schuldverschiebung: "Schuldverschiebung",
+    opferrolle: "Opferrolle",
+    eskalation: "Eskalation",
+    gerechtigkeit: "Gerechtigkeitsforderung",
+    rueckzug: "Verweigerung/Rückzug",
+    ausgrenzung: "Ausgrenzung",
+    triangulation: "Triangulation",
+    eigentum: "Eigentum"
+  };
+
+  // Kernschema-Sequenz pro Grundmuster
+  const KERNSCHEMA_BY_PATTERN = {
+    "Schuldverschiebung": {
+      summary: "Wenn beide nur auf den anderen zeigen, kommt man nicht zum Vorfall. Schlüssel ist Klären — vom \u201Ewer hat angefangen\u201C zur konkreten Beobachtung.",
+      sequence: [
+        { name: "Beruhigen",   lever: false, text: "Eskalation stoppen, Abstand schaffen, Tempo rausnehmen — die Vorbereitung für ehrliches Hören." },
+        { name: "Anhören",     lever: false, text: "Beide Seiten getrennt zu Wort kommen lassen, ohne dass eine die andere unterbricht oder bewertet." },
+        { name: "Klären",      lever: true,  text: "Vom Pauschalvorwurf zur konkreten Beobachtung: Was war direkt davor? Welche Handlung folgte welcher? Hier liegt die Hauptarbeit." },
+        { name: "Vereinbaren", lever: false, text: "Konkreter, von beiden getragener nächster Schritt — was wird beim nächsten Mal anders gemacht?" }
+      ]
+    },
+    "Opferrolle": {
+      summary: "Wer in der Opferrolle bleibt, kann nicht handeln. Erst wenn die Erfahrung gehört ist, lässt sich das Bild öffnen — ohne sie kleinzureden.",
+      sequence: [
+        { name: "Beruhigen",   lever: false, text: "Tempo rausnehmen, körperlich zur Ruhe kommen — auch innere Unruhe braucht Halt." },
+        { name: "Anhören",     lever: true,  text: "Das Erleben ernst nehmen, ohne mitzugehen oder kleinzureden. Hier liegt der Hebel." },
+        { name: "Klären",      lever: false, text: "Vom Pauschalsatz (\u201Eimmer ich\u201C) zur konkreten Situation, in der das Bild differenziert werden kann." },
+        { name: "Vereinbaren", lever: false, text: "Ein kleiner, machbarer nächster Schritt — etwas, das das Selbstbild handlungsfähig macht." }
+      ]
+    },
+    "Eskalation": {
+      summary: "Bei steigender Aufladung ist jede inhaltliche Klärung verschwendet. Erst die Energie aus dem System nehmen, dann reden.",
+      sequence: [
+        { name: "Beruhigen",   lever: true,  text: "Sofort-Stop, körperliche Distanz, klare Anweisung. Hier liegt die Hauptarbeit — alles andere kommt erst danach." },
+        { name: "Anhören",     lever: false, text: "Wenn die Aufladung weg ist: jeden für sich, ohne dass die anderen dazwischenreden." },
+        { name: "Klären",      lever: false, text: "Was ist passiert, was war davor, welche Eskalationsschritte gab es?" },
+        { name: "Vereinbaren", lever: false, text: "Konkrete Vereinbarung, die wieder Sicherheit schafft — und Konsequenzen klar benennt, falls nötig." }
+      ]
+    },
+    "Gerechtigkeitsforderung": {
+      summary: "Hinter \u201Eaber er auch\u201C steckt das Gefühl, ungerecht behandelt zu sein. Klären reicht nicht — es braucht eine sichtbare, gemeinsame Vereinbarung.",
+      sequence: [
+        { name: "Beruhigen",   lever: false, text: "Tempo rausnehmen — Gerechtigkeitsempfinden ist hochgradig emotional aufgeladen." },
+        { name: "Anhören",     lever: false, text: "Die Wahrnehmung würdigen, ohne aufzurechnen oder zu widersprechen." },
+        { name: "Klären",      lever: false, text: "Konkret machen, was wem wann erlaubt ist — sichtbar, vergleichbar." },
+        { name: "Vereinbaren", lever: true,  text: "Eine sichtbare gemeinsame Vereinbarung, die für alle gilt. Hier liegt der Hebel — ohne sie bleibt die Ungerechtigkeit gefühlt." }
+      ]
+    },
+    "Verweigerung/Rückzug": {
+      summary: "Wer abblockt, hat oft das Vertrauen verloren oder fühlt sich bloßgestellt. Beziehung wiederherstellen geht vor Inhalt.",
+      sequence: [
+        { name: "Beruhigen",   lever: false, text: "Druck rausnehmen, Distanz respektieren — auch das ist eine Form der Beruhigung." },
+        { name: "Anhören",     lever: true,  text: "Beziehung halten, ohne zu drängen. Bereitschaft signalisieren, nicht erzwingen. Hier liegt der Hebel." },
+        { name: "Klären",      lever: false, text: "Wenn das Schutzschild durchlässig wird: vorsichtig zur Situation kommen, in eigenem Tempo." },
+        { name: "Vereinbaren", lever: false, text: "Etwas Kleines, das die Beziehung stärkt — kein Aufarbeiten, sondern ein Anschluss." }
+      ]
+    },
+    "Ausgrenzung": {
+      summary: "Ausgrenzung lebt von Ungefährem. Wer sie konkret macht, ohne zu beschämen, gibt der Gruppe Verantwortung zurück und holt sie aus dem Heimlichen.",
+      sequence: [
+        { name: "Beruhigen",   lever: false, text: "Tempo rausnehmen, keine Eile. Ausgrenzung ist meist nicht akut, sondern strukturell." },
+        { name: "Anhören",     lever: false, text: "Beide Seiten getrennt zu Wort kommen lassen — die der Ausgrenzenden und die der Ausgegrenzten." },
+        { name: "Klären",      lever: true,  text: "Konkretisieren, was hinter „passt nicht“ oder „kennt eh keiner“ steckt. Hier liegt der Hebel — Ausgrenzung sichtbar machen, ohne zu stempeln." },
+        { name: "Vereinbaren", lever: false, text: "Eine kleine, beobachtbare Vereinbarung — wer macht heute den ersten Schritt? Was tut die Gruppe morgen anders?" }
+      ]
+    },
+    "Triangulation": {
+      summary: "Wer „petzt“ oder mit Eltern droht, sucht Hilfe — meist weil eigene Wege nicht mehr greifbar sind. Das Anliegen unter der Form ernst nehmen.",
+      sequence: [
+        { name: "Beruhigen",   lever: false, text: "Tempo rausnehmen, ohne den Triangulations-Versuch abzuwerten." },
+        { name: "Anhören",     lever: true,  text: "Was sucht das Kind, indem es petzt oder droht? Welches Bedürfnis steht hinter der Form? Hier liegt der Hebel." },
+        { name: "Klären",      lever: false, text: "Den konkreten Vorfall sortieren — und gleichzeitig die Funktion des „Petzens“ besprechen." },
+        { name: "Vereinbaren", lever: false, text: "Was macht das Kind nächstes Mal anders, was machen Sie als Lehrkraft anders, damit Hilfesuche nicht über Drohung läuft?" }
+      ]
+    },
+    "Eigentum": {
+      summary: "Bei Sachkonflikten verhandeln Kinder nicht nur Besitz, sondern Wertschätzung und Wiedergutmachung. Schiedsrichter-Urteile lassen niemanden lernen.",
+      sequence: [
+        { name: "Beruhigen",   lever: false, text: "Tempo rausnehmen, beide Seiten räumlich nahe zur Sache." },
+        { name: "Anhören",     lever: false, text: "Was bedeutet die Sache jeder Seite? Geht es um Materielles oder um Beziehung?" },
+        { name: "Klären",      lever: false, text: "Was ist tatsächlich passiert? Begriffe wie „klauen“, „kaputt machen“ sauber von „nehmen“, „beschädigen“ trennen." },
+        { name: "Vereinbaren", lever: true,  text: "Wiedergutmachung statt Schuldspruch — was machen die Beteiligten gemeinsam, damit der Schaden behoben wird? Hier liegt der Hebel." }
+      ]
+    }
+  };
+
+  // Pädagogische Kommentare pro Grundmuster und Tier
+  const GRUNDMUSTER_COMMENTS = {
+    "Schuldverschiebung": {
+      good: "Sie kommen ruhig zum Vorfall, ohne ins Schuldfragen-Spiel einzusteigen. Sehr stark.",
+      mid:  "Sie spüren die Falle, lassen sich aber noch teilweise ins \u201Ewer hat angefangen\u201C ziehen. Übung: zur Beobachtung führen.",
+      bad:  "Hier liegt der größte Übungs-Hebel. Bei Schuldverschiebung verstricken Sie sich noch in die Schuldfrage — versuchen Sie, von Anfang an auf die Beobachtung zu führen."
+    },
+    "Opferrolle": {
+      good: "Sie hören das Erleben, ohne es zu bestätigen oder zu zerreden. Genau die Balance, die hier wirkt.",
+      mid:  "Sie bemühen sich um Validierung, neigen aber noch zum Wegerklären oder Aufmuntern. Übung: hören vor lösen.",
+      bad:  "Hier liegt der größte Übungs-Hebel. Bei Opferrolle reagieren Sie noch häufig mit Beruhigung oder Korrektur — versuchen Sie zuerst, die Erfahrung zu hören, bevor Sie ein anderes Bild anbieten."
+    },
+    "Eskalation": {
+      good: "Sie nehmen ruhig und klar die Aufladung raus. Das ist die Kernkunst — sehr professionell.",
+      mid:  "Sie reagieren, aber teils zu schnell auf der inhaltlichen Ebene. Übung: erst die Energie senken, dann reden.",
+      bad:  "Hier liegt der größte Übungs-Hebel. Bei Eskalation rutschen Sie selbst in den heißen Modus oder versuchen zu früh inhaltlich zu klären — beides verstärkt den Konflikt."
+    },
+    "Gerechtigkeitsforderung": {
+      good: "Sie nehmen das Gerechtigkeitsempfinden ernst und schaffen sichtbare Vereinbarungen. Stark.",
+      mid:  "Sie spüren das Anliegen, lassen aber teilweise das Aufrechnungsgefühl stehen. Übung: gemeinsame Norm sichtbar machen.",
+      bad:  "Hier liegt der größte Übungs-Hebel. Bei Gerechtigkeitsforderung greifen Sie noch zu autoritären oder ausweichenden Antworten — versuchen Sie, das System sichtbar zu machen."
+    },
+    "Verweigerung/Rückzug": {
+      good: "Sie halten die Beziehung, ohne zu drängen. Sehr feinfühlig.",
+      mid:  "Sie respektieren den Rückzug, drängen aber noch teilweise. Übung: Beziehung anbieten ohne Bedingung.",
+      bad:  "Hier liegt der größte Übungs-Hebel. Bei Rückzug rutschen Sie noch häufig in Druck oder Distanzierung — Beziehung halten, ohne zu fordern, ist die Kunst."
+    },
+    "Ausgrenzung": {
+      good: "Sie machen subtile Ausgrenzung sichtbar, ohne zu beschämen. Sehr stark — das ist die anspruchsvollste Form pädagogischer Klärung.",
+      mid:  "Sie erkennen die Dynamik, greifen aber teilweise zu Regel- oder Moral-Antworten. Übung: konkretisieren statt belehren.",
+      bad:  "Hier liegt der größte Übungs-Hebel. Bei Ausgrenzung reagieren Sie noch oft mit Beschämung oder Ignorieren — beides treibt sie ins Heimliche."
+    },
+    "Triangulation": {
+      good: "Sie hören das Bedürfnis hinter dem Petzen oder der Drohung — und machen es bearbeitbar. Sehr professionell.",
+      mid:  "Sie nehmen das Anliegen wahr, lassen sich aber teilweise in formale Reaktionen drängen. Übung: hören vor Verfahren.",
+      bad:  "Hier liegt der größte Übungs-Hebel. Bei Triangulation rutschen Sie noch häufig in Belehrung oder Eskalation — die Hilfesuche bleibt ungehört."
+    },
+    "Eigentum": {
+      good: "Sie führen vom Schuldspruch zur Wiedergutmachung — genau das, was Sache und Beziehung gleichzeitig adressiert.",
+      mid:  "Sie greifen die Sache auf, neigen aber noch zu Schiedsrichter-Urteilen oder Belehrung. Übung: gemeinsame Lösung statt Urteil.",
+      bad:  "Hier liegt der größte Übungs-Hebel. Bei Eigentumskonflikten greifen Sie noch zu Vorverurteilung oder Bagatellisierung — die Lerngelegenheit für beide Seiten geht verloren."
+    }
+  };
+
+  // ============================================================
+  // STATE & DOM
+  // ============================================================
+  const screens = {
+    start: document.getElementById("startScreen"),
+    levels: document.getElementById("levelScreen"),
+    game: document.getElementById("gameScreen"),
+    result: document.getElementById("resultScreen")
+  };
+  const els = {
+    scorePill: document.getElementById("scorePill"),
+    levelGrid: document.getElementById("levelGrid"),
+    progressLabel: document.getElementById("progressLabel"),
+    levelLabel: document.getElementById("levelLabel"),
+    progressBar: document.getElementById("progressBar"),
+    categoryLabel: document.getElementById("categoryLabel"),
+    caseTitle: document.getElementById("caseTitle"),
+    whyText: document.getElementById("whyText"),
+    settingText: document.getElementById("settingText"),
+    contextText: document.getElementById("contextText"),
+    parentQuote: document.getElementById("parentQuote"),
+    options: document.getElementById("options"),
+    feedbackBox: document.getElementById("feedbackBox"),
+    feedbackTitle: document.getElementById("feedbackTitle"),
+    feedbackText: document.getElementById("feedbackText"),
+    focusText: document.getElementById("focusText"),
+    proText: document.getElementById("proText"),
+    feedbackKernschema: document.getElementById("feedbackKernschema"),
+    finalScore: document.getElementById("finalScore"),
+    resultHeadline: document.getElementById("resultHeadline"),
+    resultText: document.getElementById("resultText"),
+    patternText: document.getElementById("patternText")
+  };
+
+  const STORAGE_KEY = "pk_trainer_progress_v1";
+  let progress = loadProgress();
+  const state = {
+    queue: [], currentIndex: 0, score: 0, maxScore: 0,
+    firstAnswered: false, levelId: "all",
+    chosenTiers: { good: 0, mid: 0, bad: 0 },
+    scoreByGrundmuster: {}
+  };
+  function loadProgress() {
+    try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || { levels: {}, casesDone: 0, totalScore: 0, mode: "prep" }; }
+    catch(e) { return { levels: {}, casesDone: 0, totalScore: 0, mode: "prep" }; }
+  }
+  function saveProgress() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(progress)); } catch(e) {}
+  }
+  function resetScoreByGrundmuster() { state.scoreByGrundmuster = {}; }
+
+  // ============================================================
+  // UTILS
+  // ============================================================
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, function(c) {
+      return ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"})[c];
+    });
+  }
+  function shuffle(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+  function showScreen(name) {
+    Object.values(screens).forEach(s => s.classList.remove("active"));
+    if (screens[name]) screens[name].classList.add("active");
+  }
+  function setMode(name) {
+    document.body.classList.remove("mode-prep", "mode-live", "mode-team");
+    document.body.classList.add("mode-" + name);
+    document.querySelectorAll(".mode-btn").forEach(btn => {
+      btn.classList.toggle("active", btn.dataset.mode === name);
+    });
+    progress.mode = name;
+    saveProgress();
+  }
+  function updateScore() { els.scorePill.textContent = state.score + " Punkte"; }
+
+  // ============================================================
+  // TRAINING
+  // ============================================================
+  function buildQueue(levelId) {
+    const items = [];
+    levels.forEach(level => {
+      if (levelId && level.id !== levelId) return;
+      level.cases.forEach((c, idx) => {
+        items.push({
+          levelId: level.id,
+          levelTitle: level.title,
+          tag: level.tag,
+          why: level.why,
+          quote: c.quote,
+          setting: c.setting,
+          context: c.context,
+          focus: c.focus,
+          options: c.options,
+          caseIndex: idx
+        });
+      });
+    });
+    return levelId ? items : shuffle(items);
+  }
+
+  function startTraining(selectedLevelId) {
+    state.queue = buildQueue(selectedLevelId || null);
+    state.currentIndex = 0;
+    state.score = 0;
+    state.maxScore = state.queue.length * 3;
+    state.levelId = selectedLevelId || "all";
+    state.firstAnswered = false;
+    state.chosenTiers = { good: 0, mid: 0, bad: 0 };
+    resetScoreByGrundmuster();
+    updateScore();
+    showScreen("game");
+    renderCase();
+  }
+
+  function renderCase() {
+    const item = state.queue[state.currentIndex];
+    const pct = (state.currentIndex / state.queue.length) * 100;
+
+    state.firstAnswered = false;
+    document.body.classList.remove("revealed");
+
+    els.progressLabel.textContent = "Fall " + (state.currentIndex + 1) + " von " + state.queue.length;
+    els.levelLabel.textContent = item.levelTitle;
+    els.progressBar.style.width = pct + "%";
+    els.categoryLabel.textContent = item.tag;
+    els.caseTitle.textContent = "Fall " + (state.currentIndex + 1);
+    els.whyText.textContent = item.why;
+    els.settingText.textContent = item.setting;
+    els.contextText.textContent = item.context;
+    els.parentQuote.textContent = "\u201E" + item.quote + "\u201C";
+    els.focusText.textContent = item.focus;
+
+    els.feedbackBox.className = "feedback";
+    if (els.feedbackKernschema) {
+      els.feedbackKernschema.classList.remove("show");
+      els.feedbackKernschema.innerHTML = "";
+    }
+    els.options.innerHTML = "";
+
+    const shuffled = shuffle(item.options);
+    shuffled.forEach((option, idx) => {
+      const btn = document.createElement("button");
+      btn.className = "option";
+      btn.setAttribute("role", "radio");
+      btn.setAttribute("tabindex", idx === 0 ? "0" : "-1");
+      btn.textContent = option.text;
+      btn.addEventListener("click", () => chooseAnswer(option, btn));
+      els.options.appendChild(btn);
+    });
+  }
+
+  function chooseAnswer(option, button) {
+    const tier = option.score === 3 ? "good" : option.score === 1 ? "mid" : "bad";
+
+    if (!state.firstAnswered) {
+      state.score += option.score;
+      state.chosenTiers[tier]++;
+      state.firstAnswered = true;
+      const currentItem = state.queue[state.currentIndex];
+      progress.casesDone = (progress.casesDone || 0) + 1;
+      progress.totalScore = (progress.totalScore || 0) + option.score;
+      const lp = progress.levels[currentItem.levelId] || { completed: false, score: 0, casesDone: 0 };
+      lp.score += option.score; lp.casesDone += 1; progress.levels[currentItem.levelId] = lp;
+      const gm = PATTERN_BY_LEVEL[currentItem.levelId];
+      if (gm) {
+        if (!state.scoreByGrundmuster[gm]) state.scoreByGrundmuster[gm] = { sum: 0, count: 0 };
+        state.scoreByGrundmuster[gm].sum += option.score;
+        state.scoreByGrundmuster[gm].count += 1;
+      }
+      saveProgress();
+      updateScore();
+    }
+
+    button.setAttribute("aria-checked", "true");
+    button.classList.add("chosen", tier);
+
+    els.feedbackBox.className = "feedback show " + tier;
+    els.feedbackTitle.textContent = option.score === 3 ? "🟢 Professionell" : option.score === 1 ? "🟡 Teilweise hilfreich" : "🔴 Riskant";
+    els.feedbackText.textContent = option.feedback;
+    els.proText.textContent = option.pro;
+
+    const activeItem = state.queue[state.currentIndex];
+    if (activeItem) renderFeedbackKernschema(activeItem.levelId);
+
+    if (!document.body.classList.contains("mode-team")) {
+      setTimeout(() => { els.feedbackBox.scrollIntoView({ behavior: "smooth", block: "start" }); }, 80);
+    }
+  }
+
+  function buildKernschemaSequenceHtml(data) {
+    let html = '<div class="ks-sequence">';
+    data.sequence.forEach((s, i) => {
+      const leverClass = s.lever ? " lever" : "";
+      const leverBadge = s.lever ? '<span class="ks-step-lever-badge">Hebel</span>' : '';
+      html += '<div class="ks-step-item' + leverClass + '">'
+        + '<div class="ks-step-num">' + (i + 1) + '.</div>'
+        + '<div>'
+          + '<div class="ks-step-head">'
+            + '<span class="ks-step-name">' + escapeHtml(s.name) + '</span>'
+            + leverBadge
+          + '</div>'
+          + '<div class="ks-step-text">' + escapeHtml(s.text) + '</div>'
+        + '</div>'
+      + '</div>';
+    });
+    html += '</div>';
+    return html;
+  }
+
+  function renderFeedbackKernschema(levelId) {
+    const container = els.feedbackKernschema;
+    if (!container) return;
+    const pattern = PATTERN_BY_LEVEL[levelId];
+    const data = pattern ? KERNSCHEMA_BY_PATTERN[pattern] : null;
+    if (!pattern || !data) {
+      container.classList.remove("show");
+      container.innerHTML = "";
+      return;
+    }
+    let html = '<div class="fk-head">'
+      + '<span class="fk-label">Grundmuster dieses Falls</span>'
+      + '<span class="fk-pattern">' + escapeHtml(pattern) + '</span>'
+    + '</div>';
+    html += '<p class="fk-summary">' + escapeHtml(data.summary) + '</p>';
+    html += buildKernschemaSequenceHtml(data);
+    container.innerHTML = html;
+    container.classList.add("show");
+  }
+
+  function nextCase() {
+    state.currentIndex++;
+    if (state.currentIndex >= state.queue.length) {
+      if (state.levelId !== "all") {
+        progress.levels[state.levelId] = progress.levels[state.levelId] || { completed: false, score: 0, casesDone: 0 };
+        progress.levels[state.levelId].completed = true;
+        saveProgress();
+      }
+      showResults();
+    } else {
+      renderCase();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  }
+
+  function showResults() {
+    const percent = state.maxScore > 0 ? Math.round((state.score / state.maxScore) * 100) : 0;
+    els.progressBar.style.width = "100%";
+    els.finalScore.textContent = percent + "%";
+
+    if (percent >= 82) {
+      els.resultHeadline.textContent = "Sehr stark";
+      els.resultText.textContent = "Sie reagieren überwiegend professionell: zugewandt, klar, deeskalierend und kindbezogen.";
+    } else if (percent >= 60) {
+      els.resultHeadline.textContent = "Solide Basis";
+      els.resultText.textContent = "Sie finden häufig einen guten Ton. Der nächste Schritt: präziser zwischen Hören, Klären und Vereinbaren unterscheiden.";
+    } else {
+      els.resultHeadline.textContent = "Guter Trainingsanlass";
+      els.resultText.textContent = "Sie wählen noch häufiger Reaktionen, die zu schnell, zu hart oder zu ausweichend sind. Üben Sie die Balance aus Halten und Klären.";
+    }
+
+    const good = state.chosenTiers.good, mid = state.chosenTiers.mid, bad = state.chosenTiers.bad;
+    if (bad > good && bad > mid) {
+      els.patternText.textContent = "Sie greifen unter Druck noch zu reflexhaften Reaktionen — Drohen, Kleinreden oder Strafen. Lernfokus: erst halten, dann klären.";
+    } else if (mid > good && mid > bad) {
+      els.patternText.textContent = "Ihre Reaktionen sind freundlich, aber häufig noch ungenau. Lernfokus: konkretes Beobachten und sichtbare Vereinbarungen.";
+    } else {
+      els.patternText.textContent = "Sie erkennen häufig den professionellen Modus: ruhig, beziehungserhaltend und klar.";
+    }
+
+    renderGrundmusterEval();
+    showScreen("result");
+  }
+
+  function renderGrundmusterEval() {
+    const container = document.getElementById("grundmusterEvalList");
+    if (!container) return;
+    const order = ["Schuldverschiebung", "Opferrolle", "Eskalation", "Gerechtigkeitsforderung", "Verweigerung/Rückzug", "Ausgrenzung", "Triangulation", "Eigentum"];
+    const sorted = order.filter(p => state.scoreByGrundmuster[p]);
+    if (!sorted.length) {
+      container.innerHTML = '<div class="small">Für diese Trainingseinheit liegt keine Grundmuster-Auswertung vor.</div>';
+      return;
+    }
+    let html = "";
+    sorted.forEach(p => {
+      const data = state.scoreByGrundmuster[p];
+      const max = data.count * 3;
+      const pct = max > 0 ? Math.round((data.sum / max) * 100) : 0;
+      const tier = pct >= 75 ? "good" : pct >= 50 ? "mid" : "bad";
+      const comments = GRUNDMUSTER_COMMENTS[p] || {};
+      const comment = comments[tier] || "";
+      html += '<div class="gm-row">'
+        + '<div class="gm-name">' + escapeHtml(p) + '</div>'
+        + '<div class="gm-bar"><div class="gm-bar-fill tier-' + tier + '" style="width:' + pct + '%"></div></div>'
+        + '<div class="gm-meta"><span class="gm-percent">' + pct + '%</span>' + data.sum + '/' + max + ' Pkt · ' + data.count + ' Fälle</div>'
+        + (comment ? '<div class="gm-comment">' + escapeHtml(comment) + '</div>' : '')
+      + '</div>';
+    });
+    container.innerHTML = html;
+  }
+
+  function renderLevels() {
+    els.levelGrid.innerHTML = "";
+    levels.forEach((level, idx) => {
+      const card = document.createElement("button");
+      card.className = "level-card";
+      const lp = progress.levels[level.id];
+      const stat = lp ? ((lp.completed ? "✓ abgeschlossen · " : "") + (lp.score || 0) + " Punkte · " + (lp.casesDone || 0) + " Fälle") : "noch nicht begonnen";
+      card.innerHTML = '<span class="tag">Thema ' + (idx + 1) + ' · ' + escapeHtml(level.tag) + '</span>'
+        + '<h3>' + escapeHtml(level.title) + '</h3>'
+        + '<p>' + escapeHtml(level.why) + '</p>'
+        + '<p class="small">' + escapeHtml(stat) + '</p>';
+      card.addEventListener("click", () => startTraining(level.id));
+      els.levelGrid.appendChild(card);
+    });
+  }
+
+  // ============================================================
+  // EVENT-BINDINGS
+  // ============================================================
+  document.getElementById("startAllBtn").addEventListener("click", () => startTraining());
+  document.getElementById("chooseLevelBtn").addEventListener("click", () => { renderLevels(); showScreen("levels"); });
+  document.getElementById("backStartBtn").addEventListener("click", () => showScreen("start"));
+  document.getElementById("nextBtn").addEventListener("click", nextCase);
+  document.getElementById("restartBtn").addEventListener("click", () => startTraining());
+  document.getElementById("levelsAgainBtn").addEventListener("click", () => { renderLevels(); showScreen("levels"); });
+  document.getElementById("backFromResultBtn").addEventListener("click", () => showScreen("start"));
+  document.getElementById("backFromGameBtn").addEventListener("click", () => showScreen("start"));
+  document.getElementById("revealBtn").addEventListener("click", () => document.body.classList.add("revealed"));
+
+  document.querySelectorAll(".mode-btn").forEach(btn => {
+    btn.addEventListener("click", () => setMode(btn.dataset.mode));
+  });
+
+  (function setupInfoOverlay() {
+    const overlay = document.getElementById("infoOverlay");
+    const openBtn = document.getElementById("infoBtn");
+    const closeBtn = document.getElementById("infoClose");
+    if (!overlay || !openBtn || !closeBtn) return;
+    function open() { overlay.classList.add("show"); }
+    function close() { overlay.classList.remove("show"); }
+    openBtn.addEventListener("click", open);
+    closeBtn.addEventListener("click", close);
+    overlay.addEventListener("click", (e) => { if (e.target === overlay) close(); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && overlay.classList.contains("show")) close(); });
+  })();
+
+  setMode(progress.mode || "prep");
+  renderLevels();
+</script>
+</body>
+</html>
